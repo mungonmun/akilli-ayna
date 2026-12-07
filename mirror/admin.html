@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Akıllı Ayna — Yönetim</title>
+<!-- Telefonda "Ana Ekrana Ekle" ile uygulama gibi açılır -->
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ayna">
+<link rel="apple-touch-icon" href="/vendor/icons/admin-180.png">
+<link rel="icon" type="image/png" href="/vendor/icons/admin-192.png">
+<link rel="stylesheet" href="/vendor/fonts/admin.css">
+<link rel="stylesheet" href="/vendor/tabler/tabler-icons.min.css">
+<style>
+  /* ============ TEMA — varsayılan: ayna koyusu ============ */
+  :root, [data-theme="mirror"] {
+    color-scheme: dark;
+    --bg: #0a0c0e;
+    --panel: #12151a;
+    --panel2: #181c22;
+    --hover: rgba(125, 211, 252, 0.06);
+    --sel: rgba(125, 211, 252, 0.12);
+    --text: #e8eef3;
+    --text2: #8b98a5;
+    --muted: #5c6b78;
+    --border: rgba(255, 255, 255, 0.07);
+    --border2: rgba(255, 255, 255, 0.14);
+    --accent: #7dd3fc;
+    --accent-bg: rgba(125, 211, 252, 0.12);
+    --on-accent: #061018;
+    --ok: #4ade80;
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.12);
+    --warn: #fbbf24;
+    --stage: #060708;
+    --stage-glow: radial-gradient(ellipse 70% 55% at 50% 42%, #1a222c 0%, #060708 72%);
+    --radius: 8px;
+    --font: "Outfit", "Segoe UI", sans-serif;
+    --brand: "Outfit", "Segoe UI", sans-serif;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #f0f2f4; --panel: #ffffff; --panel2: #f6f7f8;
+    --hover: rgba(14, 28, 42, 0.04); --sel: rgba(14, 116, 144, 0.08);
+    --text: #12181e; --text2: #5a6874; --muted: #8a96a1;
+    --border: rgba(0, 0, 0, 0.08); --border2: rgba(0, 0, 0, 0.14);
+    --accent: #0e7490; --accent-bg: rgba(14, 116, 144, 0.1); --on-accent: #fff;
+    --ok: #16a34a; --danger: #dc2626; --danger-bg: rgba(220, 38, 38, 0.08);
+    --warn: #d97706;
+    --stage: #d8dde2;
+    --stage-glow: radial-gradient(ellipse 70% 55% at 50% 42%, #eef1f4 0%, #d8dde2 72%);
+  }
+  @media (prefers-color-scheme: light) {
+    [data-theme="system"] {
+      color-scheme: light;
+      --bg: #f0f2f4; --panel: #ffffff; --panel2: #f6f7f8;
+      --hover: rgba(14, 28, 42, 0.04); --sel: rgba(14, 116, 144, 0.08);
+      --text: #12181e; --text2: #5a6874; --muted: #8a96a1;
+      --border: rgba(0, 0, 0, 0.08); --border2: rgba(0, 0, 0, 0.14);
+      --accent: #0e7490; --accent-bg: rgba(14, 116, 144, 0.1); --on-accent: #fff;
+      --ok: #16a34a; --danger: #dc2626; --danger-bg: rgba(220, 38, 38, 0.08);
+      --warn: #d97706;
+      --stage: #d8dde2;
+      --stage-glow: radial-gradient(ellipse 70% 55% at 50% 42%, #eef1f4 0%, #d8dde2 72%);
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    [data-theme="system"] {
+      color-scheme: dark;
+      --bg: #0a0c0e; --panel: #12151a; --panel2: #181c22;
+      --hover: rgba(125, 211, 252, 0.06); --sel: rgba(125, 211, 252, 0.12);
+      --text: #e8eef3; --text2: #8b98a5; --muted: #5c6b78;
+      --border: rgba(255, 255, 255, 0.07); --border2: rgba(255, 255, 255, 0.14);
+      --accent: #7dd3fc; --accent-bg: rgba(125, 211, 252, 0.12); --on-accent: #061018;
+      --ok: #4ade80; --danger: #f87171; --danger-bg: rgba(248, 113, 113, 0.12);
+      --warn: #fbbf24;
+      --stage: #060708;
+      --stage-glow: radial-gradient(ellipse 70% 55% at 50% 42%, #1a222c 0%, #060708 72%);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .ti { font-size: 17px; line-height: 1; }
+
+  /* ============ İSKELET ============ */
+  #app { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+  #side { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 18px 12px 14px; gap: 2px; min-height: 0; }
+  .brand { padding: 4px 10px 20px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .brand-mark { display: flex; align-items: center; gap: 10px; }
+  .brand-glass { width: 28px; height: 40px; border-radius: 5px; background: linear-gradient(160deg, #1e2936 0%, #050607 55%, #0c1520 100%); border: 1px solid rgba(125, 211, 252, 0.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04); flex: none; position: relative; }
+  .brand-glass::after { content: ""; position: absolute; left: 4px; right: 4px; top: 7px; height: 10px; border-radius: 2px; background: rgba(125, 211, 252, 0.18); }
+  .brand-name { font-family: var(--brand); font-weight: 700; font-size: 16px; letter-spacing: -0.02em; line-height: 1.15; }
+  .brand-sub { font-size: 11px; color: var(--muted); padding-left: 38px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius); color: var(--text2); cursor: pointer; border: 0; background: none; text-align: left; width: 100%; position: relative; transition: background .15s, color .15s; }
+  .nav:hover { background: var(--hover); color: var(--text); }
+  .nav.on { background: var(--sel); color: var(--text); font-weight: 500; }
+  .nav.on::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
+  .side-foot { margin-top: auto; border-top: 1px solid var(--border); padding: 12px 6px 0; display: flex; flex-direction: column; gap: 10px; }
+  .status-btn { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px; cursor: pointer; color: var(--text2); font-size: 13px; border-radius: 6px; }
+  .status-btn:hover { background: var(--hover); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; display: inline-block; }
+  .dot.ok { background: var(--ok); }
+  .dot.off { background: var(--danger); }
+  .mini-bright { display: flex; align-items: center; gap: 8px; color: var(--text2); padding: 0 4px; }
+  .mini-bright input { flex: 1; }
+
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+  .view { display: none; flex: 1; min-height: 0; }
+  .view.on { display: flex; }
+  .topbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--panel); min-height: 54px; flex-wrap: wrap; }
+  .topbar h1 { font-size: 15px; font-weight: 600; margin: 0 8px 0 0; letter-spacing: -0.01em; }
+  .spacer { flex: 1; }
+  .scroll { flex: 1; overflow: auto; padding: 24px; }
+  .page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  #sync-banner { display: none; align-items: center; gap: 10px; padding: 8px 16px; background: var(--accent-bg); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+  #sync-banner.show { display: flex; }
+  #sync-banner .btn { margin-left: auto; }
+
+  /* ============ KONTROLLER ============ */
+  /* Tablo galerisi */
+  .art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; padding: 12px 14px 14px; }
+  .art-card { position: relative; border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--panel2); transition: border-color .15s, transform .15s; }
+  .art-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .art-card.on { border-color: var(--accent); }
+  .art-card .pick { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
+  .art-card .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .art-card img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #000; }
+  /* Kaldır (×): tabloyu rotasyondan çıkarır, geri alınabilir */
+  .art-card .rm { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; display: grid; place-items: center; font-size: 15px; line-height: 1; padding: 0; }
+  .art-card .fv { position: absolute; top: 6px; right: 38px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; cursor: pointer; display: grid; place-items: center; font-size: 15px; line-height: 1; padding: 0; }
+  .art-card .fv.on { color: #f43f5e; }
+  .art-card .fv:hover { background: rgba(0,0,0,.9); }
+  .art-card .fv:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .art-card .rm:hover { background: #b91c1c; }
+  .art-card .rm:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .art-removed { margin: 4px 14px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel2); }
+  .art-removed summary { cursor: pointer; padding: 9px 12px; font-size: 12px; color: var(--text2); }
+  .art-removed .art-grid { padding: 4px 10px 10px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .art-removed .art-card img { opacity: .55; }
+  .art-removed .art-card .cap { font-size: 10px; }
+  .art-removed .undo { display: block; width: calc(100% - 12px); margin: 0 6px 6px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border2); background: var(--panel); color: var(--text); font-size: 11px; cursor: pointer; }
+  .art-removed .undo:hover { border-color: var(--accent); }
+  .art-card .cap { padding: 6px 8px 8px; font-size: 11px; line-height: 1.35; color: var(--text2); }
+  .art-card .cap b { display: block; color: var(--text); font-weight: 500; font-size: 12px; }
+  .art-card .tag { position: absolute; top: 6px; left: 6px; font-size: 10px; padding: 2px 6px; border-radius: 99px; background: rgba(0,0,0,.65); color: #fff; }
+  .art-card.on .tag { background: var(--accent); color: var(--on-accent); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--panel); cursor: pointer; font-size: 13px; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.primary.saved { background: var(--ok); border-color: var(--ok); color: #052e16; }
+  .btn.ghost { border-color: transparent; background: none; color: var(--text2); }
+  .btn.ghost:hover { background: var(--hover); color: var(--text); }
+  .btn.danger { color: var(--danger); border-color: transparent; background: none; }
+  .btn.danger:hover { background: var(--danger-bg); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.small { padding: 4px 9px; font-size: 12px; }
+  .icon-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); border: 0; background: none; color: var(--text2); cursor: pointer; flex: none; }
+  .icon-btn:hover { background: var(--hover); color: var(--text); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+  input[type=text], input[type=number], input[type=time], input[type=url], input[type=password], select, textarea {
+    width: 100%; padding: 7px 9px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--panel2); outline: none; font-size: 13px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  textarea { resize: vertical; min-height: 72px; line-height: 1.45; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--border2); border-radius: 6px; background: none; cursor: pointer; }
+  input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+  .switch { position: relative; width: 34px; height: 20px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--border2); transition: .15s; }
+  .switch span::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::after { transform: translateX(14px); }
+  .seg { display: flex; background: var(--hover); border-radius: var(--radius); padding: 2px; gap: 2px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 5px 6px; border-radius: 6px; font-size: 12px; color: var(--text2); cursor: pointer; white-space: nowrap; }
+  .seg button.on { background: var(--panel); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .group h2 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 0 0 8px 4px; letter-spacing: 0.02em; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 46px; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .row > label:first-child, .row > .lbl { flex: 1; min-width: 0; }
+  .row .sub { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row select, .row input[type=time], .row input[type=number] { width: auto; min-width: 110px; }
+  .row input[type=range] { width: 160px; }
+  .row .val { font-size: 12px; color: var(--text2); min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+  .row.stack { flex-direction: column; align-items: stretch; gap: 6px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .metric { padding: 12px 14px; }
+  .metric + .metric { border-left: 1px solid var(--border); }
+  .metric b { display: block; font-size: 17px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .metric span { font-size: 12px; color: var(--muted); }
+  details.adv { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); overflow: hidden; }
+  details.adv > summary { list-style: none; cursor: pointer; padding: 12px 14px; font-size: 13px; font-weight: 500; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+  details.adv > summary::-webkit-details-marker { display: none; }
+  details.adv > summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+  details.adv[open] > summary::after { transform: rotate(225deg); }
+  details.adv .card { border: 0; border-radius: 0; border-top: 1px solid var(--border); }
+
+  /* ============ DÜZEN (editör) ============ */
+  #v-layout { flex-direction: row; }
+  .editor { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .canvas { flex: 1; background: var(--stage); background-image: var(--stage-glow); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #frame-wrap { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 5px #1a1f26, 0 18px 48px rgba(0,0,0,.45); background: #000; transition: transform .25s ease; }
+  #edit-frame { display: block; border: 0; width: 100%; height: 100%; pointer-events: none; }
+  #overlay { position: absolute; left: 0; top: 0; touch-action: none; }
+  .ovbox { position: absolute; border-radius: 6px; cursor: grab; outline: 1px solid transparent; transition: outline-color .12s, background .12s; }
+  .ovbox:hover { outline: 1px dashed rgba(255,255,255,.5); }
+  .ovbox.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ovbox.dragging { cursor: grabbing; outline: 2px solid var(--accent); background: rgba(125, 211, 252, .1); z-index: 5; }
+  .ovbox.collide { outline: 2px solid var(--danger); background: rgba(248, 113, 113, .12); }
+  .ovbox .tag { position: absolute; left: 4px; top: 4px; font-size: 11px; background: var(--accent); color: var(--on-accent); padding: 1px 6px; border-radius: 4px; white-space: nowrap; display: none; pointer-events: none; font-weight: 600; }
+  .ovbox.active .tag { display: block; }
+  .empty-hint { position: absolute; pointer-events: none; border: 1.5px dashed rgba(125, 211, 252, 0.35); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: rgba(125, 211, 252, 0.75); font-size: 12px; font-weight: 500; text-align: center; padding: 12px; line-height: 1.35; background: rgba(10, 16, 24, 0.35); opacity: 0; transition: opacity .25s; }
+  .empty-hint.show { opacity: 1; }
+  .live-badge { font-size: 12px; color: var(--text2); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #v-layout .topbar { flex-wrap: nowrap; }
+  @media (max-width: 1150px) { .lb-txt { display: none; } #drawer { width: 300px; } }
+  .dirty-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: none; }
+  .dirty .dirty-dot { display: inline-block; }
+  .save-label { display: inline; }
+  .only-mobile { display: none !important; }
+
+  #drawer { width: 332px; flex: none; border-left: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .drawer-handle { display: none; width: 36px; height: 4px; border-radius: 2px; background: var(--border2); margin: 8px auto 0; }
+  .drawer-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .drawer-head b { flex: 1; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -0.01em; }
+  .drawer-body { flex: 1; overflow: auto; padding: 4px 16px 20px; }
+  .drawer-body.fade-in { animation: drawer-in .18s ease; }
+  @keyframes drawer-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .sec { padding: 14px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  .sec:last-child { border-bottom: 0; }
+  .sec > h3 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 0; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sec-toggle { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px; }
+  .sec-toggle::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s; flex: none; }
+  .sec-toggle.open::after { transform: rotate(225deg); }
+  .sec-body { display: flex; flex-direction: column; gap: 10px; }
+  .sec-body.collapsed { display: none; }
+  .f { display: flex; flex-direction: column; gap: 5px; }
+  .f > span { font-size: 12px; color: var(--text2); }
+  .fr { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .fr > span:first-child { flex: 1; color: var(--text2); }
+  .fr .val { font-size: 12px; color: var(--text2); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips label { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border2); font-size: 12px; cursor: pointer; }
+  .chips label:has(input:checked) { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .chips input { display: none; }
+  .mod-list { display: flex; flex-direction: column; }
+  .mod-item { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: var(--radius); cursor: pointer; font-size: 13px; }
+  .mod-item:hover { background: var(--hover); }
+  .mod-item .ti { color: var(--text2); }
+  .mod-item small { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .gap-note { font-size: 12px; color: var(--warn); background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.22); border-radius: 8px; padding: 8px 10px; line-height: 1.4; }
+
+  /* ============ PLAN ============ */
+  .tmpl { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .tmpl + .tmpl { border-top: 1px solid var(--border); }
+  .mini { width: 38px; height: 66px; background: #000; border-radius: 4px; position: relative; flex: none; border: 1px solid var(--border2); }
+  .mini.land { width: 66px; height: 38px; }
+  .mini i { position: absolute; border: 1px solid #57534e; border-radius: 1px; }
+  .tmpl .name { flex: 1; min-width: 0; margin-left: 4px; }
+  .tmpl .name b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tmpl .name span { font-size: 12px; color: var(--muted); }
+  .pill-live { font-size: 11px; color: var(--ok); border: 1px solid currentColor; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 14px; }
+  .week .f span { text-align: center; }
+  .week .today span { color: var(--accent); font-weight: 600; }
+
+  /* ============ FOTOĞRAFLAR ============ */
+  .drop { display: block; border: 1.5px dashed var(--border2); border-radius: 12px; padding: 26px; text-align: center; color: var(--text2); cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+  .drop.over, .drop:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; padding: 14px; }
+  .pgrid:empty { display: none; }
+  .pcard { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--hover); }
+  .pcard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pcard button { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .progress { height: 3px; background: var(--accent); width: 0; transition: width .2s; border-radius: 2px; }
+
+  /* ============ MODAL / TOAST ============ */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; backdrop-filter: blur(2px); }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--panel); border-radius: 14px; width: 100%; max-width: 400px; box-shadow: 0 24px 64px rgba(0,0,0,.4); border: 1px solid var(--border); display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+  .modal-box.wide { max-width: 760px; }
+  .modal-head { display: flex; align-items: center; padding: 14px 16px 6px; gap: 8px; }
+  .modal-head b { flex: 1; font-size: 15px; font-weight: 600; }
+  .modal-body { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .modal-body p { margin: 0; color: var(--text2); line-height: 1.5; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  .gal-cats { flex-wrap: wrap; }
+  .gal-cats button { flex: none; }
+  .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+  .gal-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel2); cursor: pointer; text-align: left; transition: border-color .15s; }
+  .gal-item:hover { border-color: var(--accent); }
+  .gal-item > .ti { font-size: 20px; color: var(--text2); flex: none; width: 24px; text-align: center; }
+  .gal-sil { width: 36px; height: 22px; border-radius: 4px; background: var(--hover); border: 1px solid var(--border2); flex: none; position: relative; overflow: hidden; }
+  .gal-sil i { position: absolute; border: 1px solid var(--muted); border-radius: 1px; background: rgba(125,211,252,.15); }
+  .gal-item b { display: block; font-size: 13px; font-weight: 500; }
+  .gal-item small { color: var(--muted); font-size: 11px; }
+  .gal-item.added { opacity: .6; }
+  #layout-select { color-scheme: inherit; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 200; max-width: calc(100vw - 32px); font-weight: 500; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.err { background: var(--danger); color: #fff; }
+
+  .away-fab { display: none; }
+  /* ============ TELEFON ============ */
+  @media (max-width: 820px) {
+    .away-fab { display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 12px; top: calc(8px + env(safe-area-inset-top)); z-index: 40; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--text2); font-size: 13px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+    .away-fab.on { background: var(--accent, #7dd3fc); color: #000; border-color: transparent; }
+    #app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    #side { order: 2; flex-direction: row; border-right: 0; border-top: 1px solid var(--border); padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); justify-content: space-around; gap: 0; }
+    .brand, .side-foot { display: none; }
+    .nav { flex-direction: column; gap: 3px; font-size: 11px; padding: 8px 4px 6px; width: auto; flex: 1; text-align: center; }
+    .nav.on::before { left: 20%; right: 20%; top: auto; bottom: 0; width: auto; height: 2px; }
+    .nav .ti { font-size: 21px; }
+    main { order: 1; }
+    .hide-mobile { display: none !important; }
+    .only-mobile { display: inline-flex !important; }
+    #drawer { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); width: auto; max-height: 62vh; border-left: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.4); transform: translateY(105%); transition: transform .22s; z-index: 50; }
+    #drawer.open { transform: none; }
+    .drawer-handle { display: block; }
+    .scroll { padding: 16px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .metric:nth-child(3) { border-left: 0; }
+    .metric:nth-child(n+3) { border-top: 1px solid var(--border); }
+    .week { grid-template-columns: repeat(2, 1fr); }
+    .row input[type=range] { width: 110px; }
+    .tmpl { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body data-theme="mirror">
+<div id="app">
+  <nav id="side" aria-label="Bölümler">
+    <div class="brand">
+      <div class="brand-mark"><span class="brand-glass" aria-hidden="true"></span><span class="brand-name">Akıllı Ayna</span></div>
+      <div class="brand-sub">Yönetim</div>
+    </div>
+    <button class="nav" data-view="layout" type="button"><i class="ti ti-layout-dashboard"></i><span>Düzen</span></button>
+    <button class="nav" data-view="plan" type="button"><i class="ti ti-calendar-week"></i><span>Plan</span></button>
+    <button class="nav" data-view="photos" type="button"><i class="ti ti-photo"></i><span>Fotoğraflar</span></button>
+    <button class="nav" data-view="settings" type="button"><i class="ti ti-settings"></i><span>Ayarlar</span></button>
+    <div class="side-foot">
+      <button class="status-btn" id="side-screen" type="button" title="Ekranı aç / kapat"><span class="dot" id="side-dot"></span><span id="side-screen-label">Bağlanıyor…</span></button>
+      <button class="status-btn" id="side-away" type="button" title="Ev dışındayım: ekranı kapalı tut"><i class="ti ti-home-off" id="side-away-ico"></i><span id="side-away-label">Ev dışındayım</span></button>
+      <div class="mini-bright" title="Parlaklık"><i class="ti ti-sun"></i><input type="range" id="side-bright" min="10" max="100" step="5" aria-label="Parlaklık"></div>
+      <button class="btn ghost small" id="side-note" type="button" style="justify-content:flex-start"><i class="ti ti-note"></i>Hızlı not</button>
+    </div>
+  </nav>
+
+  <button class="away-fab" id="away-fab" type="button" title="Ev dışındayım: ekranı kapalı tut"><i class="ti ti-home" id="away-fab-ico"></i><span id="away-fab-label">Ev dışındayım</span></button>
+  <main>
+    <div id="sync-banner" role="status"><i class="ti ti-refresh"></i><span id="sync-banner-txt">Ayna başka yerden güncellendi</span><button class="btn small" id="sync-reload" type="button">Yenile</button></div>
+    <!-- ================= DÜZEN ================= -->
+    <section class="view" id="v-layout">
+      <div class="editor">
+        <div class="topbar">
+          <div class="seg" id="lt-seg" style="width:auto;flex:none" role="tablist" aria-label="Düzen türü"><button type="button" role="tab" data-t="mirror">Ayna düzeni</button><button type="button" role="tab" data-t="art">Tablo düzeni</button></div>
+          <select id="layout-select" style="width:auto;min-width:140px;max-width:240px;font-weight:500" aria-label="Şablon"></select>
+          <span class="live-badge" id="live-badge"></span>
+          <span class="spacer"></span>
+          <button class="icon-btn only-mobile" id="top-note" type="button" title="Hızlı not" aria-label="Hızlı not"><i class="ti ti-note"></i></button>
+          <button class="icon-btn" id="undo-btn" type="button" title="Geri al" aria-label="Geri al"><i class="ti ti-arrow-back-up"></i></button>
+          <button class="btn" id="add-btn" type="button"><i class="ti ti-plus"></i><span class="hide-mobile">Modül ekle</span></button>
+          <button class="btn primary" id="save-btn" type="button"><span class="dirty-dot"></span><span class="save-label">Kaydet</span></button>
+        </div>
+        <div class="canvas" id="canvas">
+          <div id="frame-wrap">
+            <iframe id="edit-frame" title="Ayna önizlemesi" src="/?edit"></iframe>
+            <div id="overlay"></div>
+          </div>
+        </div>
+      </div>
+      <aside id="drawer" aria-label="Ayar çekmecesi">
+        <div class="drawer-handle" aria-hidden="true"></div>
+        <div class="drawer-head"><b id="drawer-title">Şablon</b><button class="icon-btn" id="drawer-close" type="button" aria-label="Seçimi kapat"><i class="ti ti-x"></i></button></div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </aside>
+    </section>
+
+    <!-- ================= PLAN ================= -->
+    <section class="view" id="v-plan" style="flex-direction:column">
+      <div class="topbar"><h1>Plan</h1><span class="spacer"></span><button class="btn" id="tmpl-new" type="button"><i class="ti ti-plus"></i>Yeni şablon</button></div>
+      <div class="scroll"><div class="page">
+        <div class="group">
+          <h2>Aynada ne gösterilsin?</h2>
+          <div class="card">
+            <div class="row"><div class="lbl">Gösterim<span class="sub">Sabit: hep aynı şablon. Haftalık: her güne ayrı şablon. Gündüz/Akşam: gün boyu normal düzen, akşam tablo düzeni.</span></div>
+              <div class="seg" id="mode-seg" style="width:300px"><button type="button" data-mode="manual">Sabit</button><button type="button" data-mode="weekly">Haftalık</button><button type="button" data-mode="daynight">Gündüz/Akşam</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="group" id="dn-group">
+          <h2>Gündüz / akşam</h2>
+          <div class="card" id="dn-card"></div>
+        </div>
+        <div class="group" id="week-group">
+          <h2>Haftalık plan</h2>
+          <div class="card week" id="week"></div>
+        </div>
+        <div class="group">
+          <h2>Şablonlar</h2>
+          <div class="card" id="tmpl-list"></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- ================= FOTOĞRAFLAR ================= -->
+    <section class="view" id="v-photos" style="flex-direction:column">
+      <div class="topbar"><h1>Fotoğraflar</h1></div>
+      <div class="scroll"><div class="page">
+        <div class="group">
+          <h2>Aynadaki fotoğraflar</h2>
+          <div class="card">
+            <div style="padding:14px">
+              <label class="drop" id="drop"><i class="ti ti-upload" style="font-size:22px"></i><div style="margin-top:6px">Fotoğrafları sürükleyin veya seçin</div><div class="hint">jpg, png, webp, gif · en fazla 20 MB</div><input type="file" id="photo-input" multiple accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+              <div class="progress" id="progress" style="margin-top:8px"></div>
+            </div>
+            <div class="row" style="border-top:1px solid var(--border)"><div class="lbl" id="photo-count">—</div></div>
+            <div class="pgrid" id="pgrid"></div>
+          </div>
+        </div>
+        <div class="group">
+          <h2>Google Fotoğraflar ve bağlantılar</h2>
+          <div class="card">
+            <div class="row stack"><span>Paylaşılan albüm bağlantısı</span><input type="url" id="gphoto-url" placeholder="https://photos.app.goo.gl/…"><span class="hint" id="gphoto-status">Albümün “Bağlantı al” linkini yapıştırın; herkese açık olmalı.</span></div>
+            <div class="row stack"><span>Doğrudan resim bağlantıları (her satıra bir tane)</span><textarea id="photo-urls" placeholder="https://example.com/resim.jpg"></textarea></div>
+            <div class="row"><div class="lbl">Sığdırma</div><select id="photo-fit"><option value="ambient">Tamamı görünsün</option><option value="cover">Kutuyu doldur</option></select></div>
+          </div>
+          <p class="hint" style="margin:8px 4px 0">Bu ayarlar düzenlenen şablonun foto slaytına uygulanır; “Kaydet” ile aynaya gider. Yüklenen fotoğraflar hemen gider.</p>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- ================= AYARLAR ================= -->
+    <section class="view" id="v-settings" style="flex-direction:column">
+      <div class="topbar"><h1>Ayarlar</h1></div>
+      <div class="scroll"><div class="page">
+        <div class="group">
+          <h2>Ekran</h2>
+          <div class="card">
+            <div class="row"><label for="s-away">Ev dışındayım<span class="sub" id="s-away-sub">Açıkken ayna ekranı kapalı kalır</span></label><span class="switch"><input type="checkbox" id="s-away"><span></span></span></div>
+            <div class="row"><label for="s-pres">Telefon wifi'da değilse otomatik<span class="sub">Telefon ev ağında görünmezse ekran kapanır</span></label><span class="switch"><input type="checkbox" id="s-pres"><span></span></span></div>
+            <div class="row" id="s-pres-opts"><div class="lbl">Telefon IP / bekleme (dk)</div><input type="text" id="s-pres-ip" inputmode="decimal" placeholder="192.168.1.50" style="width:130px" aria-label="Telefon IP"><input type="number" id="s-pres-min" min="1" max="120" style="width:60px" aria-label="Bekleme dakikası"></div>
+            <div class="row"><label for="screen-toggle">Ekran açık<span class="sub" id="screen-sub">—</span></label><span class="switch"><input type="checkbox" id="screen-toggle"><span></span></span></div>
+            <div class="row"><label for="s-bright">Parlaklık</label><input type="range" id="s-bright" min="10" max="100" step="5"><span class="val" id="s-bright-val"></span></div>
+            <div class="row"><label for="s-sched">Otomatik aç / kapat<span class="sub">Gece belirtilen saatte kapanır, sabah açılır</span></label><span class="switch"><input type="checkbox" id="s-sched"><span></span></span></div>
+            <div class="row" id="s-sched-times"><div class="lbl">Kapanış / açılış</div><input type="time" id="s-off" aria-label="Kapanış"><input type="time" id="s-on" aria-label="Açılış"></div>
+            <div class="row"><label for="s-night">Gece kısıcı<span class="sub">Bu saatler arasında parlaklık düşer</span></label><span class="switch"><input type="checkbox" id="s-night"><span></span></span></div>
+            <div class="row" id="s-night-times"><div class="lbl">Başlangıç / bitiş</div><input type="time" id="s-night-start" aria-label="Başlangıç"><input type="time" id="s-night-end" aria-label="Bitiş"></div>
+            <div class="row" id="s-night-bright-row"><label for="s-night-bright">Gece parlaklığı</label><input type="range" id="s-night-bright" min="5" max="100" step="5"><span class="val" id="s-night-bright-val"></span></div>
+            <div class="row"><label for="s-burn">Ekran koruma<span class="sub">İçerik her dakika birkaç piksel kayar</span></label><span class="switch"><input type="checkbox" id="s-burn"><span></span></span></div>
+            <div class="row"><div class="lbl">Aynayı yenile<span class="sub">Ayna tarayıcısını yeniden yükler</span></div><button class="btn small" id="reload-btn" type="button"><i class="ti ti-refresh"></i>Yenile</button></div>
+          </div>
+        </div>
+        <div class="group">
+          <h2>Ayna görünümü</h2>
+          <div class="card">
+            <div class="row"><label for="s-cards">Kart çerçeveleri<span class="sub">Kapalıyken modüller çerçevesiz, camın içinde yüzer gibi görünür</span></label><span class="switch"><input type="checkbox" id="s-cards"><span></span></span></div>
+            <div class="row"><label for="s-mono">Renksiz modüller<span class="sub">Finans, kripto, trafik ve fotoğraflar dışındaki modüller gri tonlu olur</span></label><span class="switch"><input type="checkbox" id="s-mono"><span></span></span></div>
+            <div class="row"><label for="s-refined">Zarif görünüm<span class="sub">İnce saat rakamları, gri ikincil bilgiler ve yumuşak geçişler</span></label><span class="switch"><input type="checkbox" id="s-refined"><span></span></span></div>
+          </div>
+          <p class="hint" style="margin:8px 4px 0">Modüllerin kendi renk ve kart ayarları silinmez; anahtarları geri çevirince eski görünüm döner.</p>
+        </div>
+        <div class="group">
+          <h2>Dil ve biçim</h2>
+          <div class="card">
+            <div class="row"><label for="s-lang">Dil</label><select id="s-lang"><option value="tr">Türkçe</option><option value="en">English</option></select></div>
+            <div class="row"><label for="s-time">Saat biçimi</label><select id="s-time"><option value="24h">24 saat (14:30)</option><option value="12h">12 saat (2:30 PM)</option></select></div>
+            <div class="row"><label for="s-unit">Sıcaklık</label><select id="s-unit"><option value="celsius">°C</option><option value="fahrenheit">°F</option></select></div>
+            <div class="row"><div class="lbl">Panel teması<span class="sub">Yalnız bu tarayıcıda; aynayı değiştirmez</span></div>
+              <div class="seg" id="theme-seg" style="width:220px">
+                <button type="button" data-theme="mirror">Ayna</button>
+                <button type="button" data-theme="light">Açık</button>
+                <button type="button" data-theme="system">Sistem</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <h2>Sistem</h2>
+          <div class="card">
+            <div class="metrics">
+              <div class="metric"><span>İşlemci</span><b id="m-cpu">—</b></div>
+              <div class="metric"><span>Sıcaklık</span><b id="m-temp">—</b></div>
+              <div class="metric"><span>Bellek</span><b id="m-ram">—</b></div>
+              <div class="metric"><span>Çalışma süresi</span><b id="m-up">—</b></div>
+              <div class="metric"><span>Disk sağlığı</span><b id="m-disk">—</b></div>
+              <div class="metric"><span>Ayna sayfası</span><b id="m-page">—</b></div>
+            </div>
+            <div class="row" style="border-top:1px solid var(--border)" id="deploy-row"><div class="lbl">Aynaya gönder<span class="sub">Bu Mac’teki dosyaları Lenovo’ya kopyalar (yalnız localhost)</span></div><button class="btn small" id="deploy-btn" type="button"><i class="ti ti-send"></i>Gönder</button></div>
+            <div class="row"><div class="lbl">Yönetici oturumu<span class="sub">Bu tarayıcıdaki kayıtlı şifreyi siler</span></div><button class="btn small danger" id="logout-btn" type="button">Çıkış yap</button></div>
+          </div>
+        </div>
+        <div class="group">
+          <h2>Ayar geçmişi</h2>
+          <div class="card" id="hist-card"><div class="row"><div class="lbl">Yükleniyor…</div></div></div>
+          <p class="hint" style="margin:8px 4px 0">Her kayıttan önceki hâl saklanır (son 20). Geri yükleme hemen aynaya gider; o anki hâl de geçmişe eklenir, yani geri yüklemeyi de geri alabilirsiniz.</p>
+        </div>
+        <div class="group">
+          <details class="adv">
+            <summary>Gelişmiş — güncelleme sıklığı</summary>
+            <div class="card">
+              <div class="row"><label for="i-weather">Hava durumu (dk)</label><input type="number" id="i-weather" min="5" max="240" style="min-width:80px"></div>
+              <div class="row"><label for="i-news">Haberler (dk)</label><input type="number" id="i-news" min="5" max="240" style="min-width:80px"></div>
+              <div class="row"><label for="i-finance">Finans (dk)</label><input type="number" id="i-finance" min="1" max="120" style="min-width:80px"></div>
+            </div>
+          </details>
+        </div>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Genel modal (onay / metin girişi) -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="modal-head"><b id="modal-title"></b></div>
+    <div class="modal-body"><p id="modal-msg"></p><input type="text" id="modal-input"></div>
+    <div class="modal-foot"><button class="btn" id="modal-cancel" type="button">Vazgeç</button><button class="btn primary" id="modal-ok" type="button">Tamam</button></div>
+  </div>
+</div>
+
+<!-- Modül galerisi -->
+<div class="modal" id="gallery" role="dialog" aria-modal="true" aria-label="Modül ekle">
+  <div class="modal-box wide">
+    <div class="modal-head"><b>Modül ekle</b><button class="icon-btn" id="gallery-close" type="button" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <input type="text" id="gallery-search" placeholder="Ara: hava, saat, eczane…" aria-label="Modül ara">
+      <div class="gal-cats seg" id="gallery-cats"></div>
+      <div class="gal-grid" id="gallery-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Hızlı not -->
+<div class="modal" id="note-modal" role="dialog" aria-modal="true" aria-label="Hızlı not">
+  <div class="modal-box">
+    <div class="modal-head"><b>Hızlı not</b><button class="icon-btn" id="note-close" type="button" aria-label="Kapat"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body"><p>Not aynada hemen görünür.</p><textarea id="note-input" placeholder="Akşam ekmek almayı unutma"></textarea></div>
+    <div class="modal-foot"><button class="btn danger" id="note-clear" type="button">Aynadan kaldır</button><span class="spacer"></span><button class="btn primary" id="note-send" type="button">Gönder</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* ================= MODÜL TANIMLARI ================= */
+const CATS = { time: "Saat ve takvim", weather: "Hava ve çevre", life: "Günlük", media: "Görsel", transit: "Ulaşım", finance: "Finans", info: "Bilgi ve sistem" };
+const META = {
+  clock:          { name: "Saat ve tarih",        icon: "clock",            w: 490, h: 235, cat: "time" },
+  clock_analog:   { name: "Analog saat",          icon: "clock-hour-4",     w: 235, h: 235, cat: "time", base: "clock" },
+  calendar:       { name: "Takvim",               icon: "calendar",         w: 235, h: 235, cat: "time" },
+  calendar_month: { name: "Aylık takvim",         icon: "calendar-month",   w: 235, h: 235, cat: "time", base: "calendar" },
+  countdown:      { name: "Geri sayım",           icon: "hourglass",        w: 490, h: 235, cat: "time" },
+  events:         { name: "Önemli günler",        icon: "cake",             w: 490, h: 235, cat: "time" },
+  agenda:         { name: "Ajanda",               icon: "list-details",     w: 490, h: 235, cat: "time" },
+  weather:        { name: "Hava durumu",          icon: "cloud",            w: 490, h: 490, cat: "weather" },
+  aqi:            { name: "Hava kalitesi",        icon: "wind",             w: 490, h: 235, cat: "weather" },
+  sun:            { name: "Gün doğumu / batımı",  icon: "sunset",           w: 490, h: 235, cat: "weather" },
+  moon:           { name: "Ay evresi",            icon: "moon",             w: 490, h: 235, cat: "weather" },
+  prayer:         { name: "Namaz vakitleri",      icon: "building-mosque",  w: 490, h: 235, cat: "weather" },
+  quake:          { name: "Son depremler",        icon: "activity",         w: 490, h: 235, cat: "weather" },
+  brief:          { name: "Sabah özeti",          icon: "sunrise",          w: 1000, h: 235, cat: "life" },
+  menu:           { name: "Günün menüsü",         icon: "tools-kitchen-2",  w: 490, h: 235, cat: "life" },
+  astrology:      { name: "Günlük astroloji",     icon: "zodiac-leo",       w: 490, h: 235, cat: "life" },
+  greeting:       { name: "Selamlama",            icon: "hand-stop",        w: 1000, h: 235, cat: "life" },
+  pharmacy:       { name: "Nöbetçi eczane",       icon: "first-aid-kit",    w: 490, h: 235, cat: "life" },
+  quicknotes:     { name: "Hızlı not ve Wi-Fi",   icon: "note",             w: 490, h: 235, cat: "life" },
+  notes:          { name: "Notlar",               icon: "checklist",        w: 490, h: 235, cat: "life" },
+  today:          { name: "Tarihte bugün",        icon: "history",          w: 490, h: 235, cat: "life" },
+  photos:         { name: "Foto slaytı",          icon: "photo",            w: 490, h: 490, cat: "media" },
+  artwork:        { name: "Günün tablosu",        icon: "palette",          w: 490, h: 490, cat: "media" },
+  route:          { name: "Trafik haritası",      icon: "map",              w: 490, h: 235, cat: "transit" },
+  bus:            { name: "Otobüs takip",         icon: "bus",              w: 490, h: 235, cat: "transit" },
+  transit:        { name: "İstanbul ulaşım",      icon: "train",            w: 490, h: 235, cat: "transit" },
+  packages:       { name: "Kargo ve paket",       icon: "package",          w: 490, h: 235, cat: "life" },
+  guest:          { name: "Misafir Wi-Fi",        icon: "qrcode",           w: 490, h: 235, cat: "life" },
+  outfit:         { name: "Ne giyeyim",           icon: "shirt",            w: 490, h: 235, cat: "weather" },
+  finance:        { name: "Döviz ve altın",       icon: "chart-line",       w: 490, h: 235, cat: "finance" },
+  crypto:         { name: "Kripto",               icon: "currency-bitcoin", w: 490, h: 235, cat: "finance" },
+  ticker:         { name: "Borsa bandı",          icon: "chart-candle",     w: 1000, h: 85,  cat: "finance" },
+  news:           { name: "Haberler",             icon: "news",             w: 1000, h: 235, cat: "info" },
+  system:         { name: "Sistem bandı",         icon: "cpu",              w: 1000, h: 85,  cat: "info" },
+  quote:          { name: "Günün sözü",           icon: "quote",            w: 1000, h: 85,  cat: "info" },
+  adguard:        { name: "Reklam kalkanı",       icon: "shield-check",     w: 235, h: 235, cat: "info" },
+};
+const SIZES = [["1×1", 235, 235], ["2×1", 490, 235], ["2×2", 490, 490], ["4×1", 1000, 235], ["4×2", 1000, 490], ["Şerit", 1000, 85]];
+// 85 px yüksekliğe sığan (veya şerit olarak tasarlanmış) modüller; diğerlerinde "Şerit" seçeneği gösterilmez
+// Aynada kopyası (calendar_2 gibi) gerçekten çizilen modüller; diğerlerinin kopyası boş/"yükleniyor" kalıyordu
+const CLONE_OK = new Set(["clock", "calendar", "weather", "finance", "crypto", "brief", "transit", "packages", "guest", "outfit"]);
+const STRIP_OK = new Set(["clock", "countdown", "greeting", "quote", "news", "ticker", "system", "quake", "today", "brief", "bus", "prayer", "sun", "moon", "aqi", "quicknotes", "guest", "notes", "events", "agenda", "adguard"]);
+const DAYS = [["1", "Pzt"], ["2", "Sal"], ["3", "Çar"], ["4", "Per"], ["5", "Cum"], ["6", "Cmt"], ["0", "Paz"]];
+/* Göster / gizle parçaları — mirror-dashboard.html WIDGET_PARTS ile aynı anahtarlar.
+   Değer: o modülde parçanın ne olduğunu anlatan kısa örnek. */
+const PART_LABELS = { icon: "İkon", label: "Açıklama", title: "Başlık", detail: "Detay", badge: "Rozet", chart: "Grafik" };
+const WIDGET_PARTS = {
+  moon:       { icon: "🌒", label: "Hilal (büyüyen)" },
+  sun:        { icon: "🌅 🌇", detail: "Gündüz süresi" },
+  weather:    { icon: "Hava ikonları", label: "Parçalı bulutlu" },
+  aqi:        { icon: "Renkli nokta", label: "Hava kalitesi", detail: "PM değerleri, öneri" },
+  calendar:   { title: "Ay adı", detail: "Tatil etiketi" },
+  quote:      { icon: "Tırnaklar", detail: "Yazar" },
+  events:     { icon: "🎂 📅" },
+  agenda:     { title: "AJANDA" },
+  finance:    { label: "Alt isimler", chart: "Mini grafik" },
+  crypto:     { label: "Coin adı", chart: "Mini grafik" },
+  news:       { title: "BBC TÜRKÇE" },
+  system:     { icon: "⚡ 🧠 💾", label: "CPU, RAM…", detail: "Alt bilgiler" },
+  prayer:     { title: "Sonraki vakit", label: "Vakit adları", badge: "Vakit rozeti" },
+  quake:      { title: "SON DEPREMLER" },
+  today:      { title: "TARİHTE BUGÜN" },
+  bus:        { title: "OTOBÜS TAKİP", detail: "Şu anki durak" },
+  pharmacy:   { icon: "📞 🕘", title: "NÖBETÇİ ECZANELER", detail: "Adres, tarif", badge: "Mesafe" },
+  artwork:    { label: "Eser adı ve sanatçı" },
+  menu:       { icon: "🍽️ 🥣 🍲", label: "Çorba:, Tatlı:…", title: "Günün Menüsü", detail: "İpucu", badge: "MEVSİMSEL" },
+  astrology:  { icon: "♌ ⚡", label: "Burç adı", detail: "Tarih, şans, ipucu", badge: "Enerji" },
+  countdown:  { icon: "⏳", label: "Gün, Saat…", title: "Başlık satırı", detail: "Hedef tarih" },
+  quicknotes: { title: "📌 HIZLI NOT", detail: "Alt satır" },
+  brief:      { label: "Bugün, Yarın…" },
+  transit:    { title: "İSTANBUL ULAŞIM", badge: "NORMAL" },
+  packages:   { title: "KARGO", detail: "Durum satırı", badge: "Paket sayısı" },
+  guest:      { label: "Hoş geldiniz", title: "MİSAFİR Wİ-Fİ" },
+  outfit:     { title: "NE GİYEYİM", detail: "Hissedilen, etiketler", badge: "Rozet" },
+  adguard:    { icon: "🛡️", label: "Engellenen…", title: "REKLAM KALKANI", detail: "Filtre, cihaz", badge: "KORUMADA" },
+  route:      { detail: "Bölge adı" },
+};
+// Bu modüllerde tüm parçalar kapanırsa modül boş kalır
+const PARTS_NEED_ONE = new Set(["moon"]);
+const FONTS = [["", "Şablonun yazı tipi"], ["Inter", "Inter"], ["Poppins", "Poppins"], ["Montserrat", "Montserrat"], ["Orbitron", "Orbitron"], ["Playfair Display", "Playfair"]];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function baseOf(id) {
+  if (META[id] && META[id].base) return META[id].base;
+  if (META[id]) return id;
+  if (id.startsWith("calendar")) return "calendar";
+  if (id.startsWith("clock")) return "clock";
+  return id.replace(/_\d+$/, "");
+}
+function meta(id) {
+  if (META[id]) return META[id];
+  const b = baseOf(id);
+  if (!META[b]) return null;
+  const n = (id.match(/_(\d+)$/) || [])[1];
+  return { ...META[b], name: META[b].name + (n ? ` (${n})` : ""), base: b };
+}
+
+/* ================= TOAST / MODAL ================= */
+function toast(msg, isErr) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function modal({ title, msg = "", input = null, inputType = "text", ok = "Tamam", danger = false }) {
+  return new Promise((resolve) => {
+    const m = $("modal"), inp = $("modal-input"), okBtn = $("modal-ok");
+    $("modal-title").textContent = title;
+    $("modal-msg").textContent = msg;
+    $("modal-msg").style.display = msg ? "" : "none";
+    inp.style.display = input === null ? "none" : "";
+    inp.type = inputType;
+    inp.value = input || "";
+    okBtn.textContent = ok;
+    okBtn.className = "btn " + (danger ? "danger" : "primary");
+    m.classList.add("open");
+    setTimeout(() => (input === null ? okBtn : inp).focus(), 30);
+    const done = (v) => { m.classList.remove("open"); okBtn.onclick = $("modal-cancel").onclick = inp.onkeydown = null; resolve(v); };
+    okBtn.onclick = () => done(input === null ? true : (inp.value.trim() || null));
+    $("modal-cancel").onclick = () => done(input === null ? false : null);
+    inp.onkeydown = (e) => { if (e.key === "Enter") okBtn.click(); if (e.key === "Escape") $("modal-cancel").click(); };
+  });
+}
+
+/* ================= YÖNETİCİ ŞİFRELİ İSTEKLER =================
+   GET istekleri serbest; değiştiren istekler Bearer anahtarı ister. Anahtar bu tarayıcıda saklanır. */
+const TOKEN_KEY = "mirror-admin-token";
+async function api(url, opts = {}) {
+  const method = (opts.method || "GET").toUpperCase();
+  if (method === "GET" && !opts.auth) return fetch(url, opts); // opts.auth: kota harcayan GET'ler de şifre ister
+  const headers = new Headers(opts.headers || {});
+  let token = localStorage.getItem(TOKEN_KEY);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!token) {
+      token = await modal({ title: attempt ? "Şifre hatalı" : "Yönetici şifresi", msg: attempt ? "Tekrar deneyin." : "Değişiklikleri kaydetmek için şifreyi girin.", input: "", inputType: "password", ok: "Giriş" });
+      if (!token) return new Response(JSON.stringify({ error: "Yönetici şifresi gerekli" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+    headers.set("Authorization", "Bearer " + token);
+    const res = await fetch(url, { ...opts, headers });
+    if (res.status !== 401) return res;
+    localStorage.removeItem(TOKEN_KEY);
+    token = null;
+  }
+  return new Response(JSON.stringify({ error: "Şifre hatalı" }), { status: 401, headers: { "Content-Type": "application/json" } });
+}
+
+/* ================= DURUM ================= */
+let cfg = null;          // sunucudaki config'in çalışma kopyası
+let cur = null;          // düzenlenen şablon adı
+let sel = null;          // seçili modül id
+let dirty = false;
+let STAGE_W = 1080, STAGE_H = 1920;
+const undoStack = [];
+
+const layout = () => (cfg && cur && cfg.layouts[cur]) || null;
+const widgets = () => { const l = layout(); return l ? (l.widgets || (l.widgets = {})) : {}; };
+const S = () => (cfg.settings || (cfg.settings = {}));
+function stageDimsFor(l) { return l && l.orientation === "landscape" ? { w: 1920, h: 1080 } : { w: 1080, h: 1920 }; }
+function dayNightIsNight(dn) {
+  const now = new Date(), t = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  const a = dn.dayStart || "07:00", b = dn.nightStart || "19:00";
+  return !(a <= b ? (t >= a && t < b) : (t >= a || t < b));
+}
+function liveLayoutName() {
+  const s = S(), today = cfg.weekPlan && cfg.weekPlan[String(new Date().getDay())];
+  if (s.activeLayoutMode === "daynight" && s.dayNight) {
+    const dn = s.dayNight, n = dayNightIsNight(dn) ? dn.nightLayout : dn.dayLayout;
+    if (n && cfg.layouts[n]) return n;
+  }
+  if (s.activeLayoutMode === "weekly" && today && cfg.layouts[today]) return today;
+  return cfg.layouts[s.manualActiveLayout] ? s.manualActiveLayout : Object.keys(cfg.layouts)[0];
+}
+
+let saveFlashTimer = 0;
+let ignoreConfigUntil = 0;
+function setDirty(v) {
+  dirty = !!v;
+  const btn = $("save-btn");
+  btn.classList.toggle("dirty", dirty);
+  btn.classList.remove("saved");
+  const lab = btn.querySelector(".save-label");
+  if (lab) lab.textContent = dirty ? "Kaydedilmedi" : "Kaydet";
+}
+addEventListener("beforeunload", (e) => {
+  if (settingsTimer) {
+    clearTimeout(settingsTimer);
+    settingsTimer = null;
+    settingsDirty = false;
+    try { save(); } catch (_) {}
+  }
+  if (dirty || settingsDirty) { e.preventDefault(); e.returnValue = ""; }
+});
+function applyTheme(mode) {
+  const m = ["mirror", "light", "system"].includes(mode) ? mode : "mirror";
+  document.body.dataset.theme = m;
+  try { localStorage.setItem("admin-theme", m); } catch (_) {}
+  const seg = $("theme-seg");
+  if (seg) seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.theme === m));
+}
+
+function snapshot() {
+  if (!layout()) return;
+  const snap = JSON.stringify(layout());
+  if (undoStack.length && undoStack[undoStack.length - 1].snap === snap) return;
+  undoStack.push({ name: cur, snap });
+  if (undoStack.length > 30) undoStack.shift();
+  $("undo-btn").disabled = false;
+}
+function undo() {
+  const last = undoStack.pop();
+  $("undo-btn").disabled = !undoStack.length;
+  if (!last || !cfg.layouts[last.name]) return;
+  cfg.layouts[last.name] = JSON.parse(last.snap);
+  cur = last.name;
+  setDirty(true);
+  renderLayoutView();
+  toast("Geri alındı");
+}
+
+/* ================= KAYDET / YÜKLE ================= */
+function migrateConfig(c) {
+  if (!c || c.gridVersion === 3) return c;
+  const scale = (sx, sy) => {
+    for (const l of Object.values(c.layouts || {}))
+      for (const w of Object.values(l.widgets || {})) {
+        w.x = Math.round((w.x || 0) * sx); w.y = Math.round((w.y || 0) * sy);
+        w.w = Math.max(1, Math.round((w.w || 1) * sx)); w.h = Math.max(1, Math.round((w.h || 1) * sy));
+      }
+  };
+  if (!c.gridVersion || c.gridVersion === 1) { scale(2, 2); c.gridVersion = 2; }
+  if (c.gridVersion === 2) scale(1920 / 48, 1080 / 40);
+  c.gridVersion = 3;
+  return c;
+}
+
+async function save(msg) {
+  ignoreConfigUntil = Date.now() + 2500;
+  const clean = JSON.parse(JSON.stringify(cfg));
+  if (clean.settings && clean.settings.pharmacy) delete clean.settings.pharmacy.apiKey;
+  for (const l of Object.values(clean.layouts || {})) {
+    for (const [id, w] of Object.entries(l.widgets || {})) {
+      if (!meta(id) || !w || typeof w !== "object") delete l.widgets[id]; // tanımsız kayıtlar aynaya gitmez
+      else delete w.fontSize;
+    }
+  }
+  const res = await api("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(clean) });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || "Sunucu hatası");
+  setDirty(false);
+  const btn = $("save-btn");
+  btn.classList.add("saved");
+  const lab = btn.querySelector(".save-label");
+  if (lab) lab.textContent = "Kaydedildi";
+  clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(() => {
+    btn.classList.remove("saved");
+    if (lab && !dirty) lab.textContent = "Kaydet";
+  }, 1400);
+  updateLiveBadge();
+  renderHistory(); // yeni geçmiş kaydı listede görünsün
+  if (msg) toast(msg);
+  return out;
+}
+async function saveOrToast(msg) {
+  try { await save(msg); } catch (e) { toast("Kaydedilemedi: " + e.message, true); }
+}
+let settingsTimer = null;
+let settingsDirty = false;
+function saveSettingsSoon(msg) {
+  settingsDirty = true;
+  clearTimeout(settingsTimer);
+  settingsTimer = setTimeout(async () => {
+    settingsTimer = null;
+    try {
+      await save(msg || "Kaydedildi");
+      settingsDirty = false;
+    } catch (e) {
+      toast("Kaydedilemedi: " + e.message, true);
+    }
+  }, 450);
+}
+
+/* ================= CANLI ÖNİZLEME ================= */
+let previewRaf = 0;
+function pushPreview() {
+  if (previewRaf) return;
+  previewRaf = requestAnimationFrame(() => {
+    previewRaf = 0;
+    const f = $("edit-frame");
+    if (!cfg || !cur || !f.contentWindow || !f.contentWindow.__previewConfig) return;
+    const snap = JSON.parse(JSON.stringify(cfg));
+    snap.settings = snap.settings || {};
+    snap.settings.activeLayoutMode = "manual";
+    snap.settings.manualActiveLayout = cur;
+    f.contentWindow.__previewConfig(snap);
+  });
+}
+
+/* ================= EDİTÖR: ÇERÇEVE + ÜST KATMAN ================= */
+function fitFrame() {
+  const c = $("canvas"), wrap = $("frame-wrap");
+  if (!c.clientWidth) return;
+  const pad = 40;
+  const s = Math.min((c.clientWidth - pad) / STAGE_W, (c.clientHeight - pad) / STAGE_H);
+  wrap.style.width = Math.max(120, Math.floor(STAGE_W * s)) + "px";
+  wrap.style.height = Math.max(200, Math.floor(STAGE_H * s)) + "px";
+  renderOverlay();
+}
+function stageScale() {
+  const wrap = $("frame-wrap");
+  return Math.min(wrap.clientWidth / STAGE_W, wrap.clientHeight / STAGE_H) || 1;
+}
+function activeBoxes() {
+  return Object.entries(widgets())
+    .filter(([id, w]) => w && w.enabled !== false && id !== "photos" && meta(id))
+    .map(([id, w]) => ({ id, x: w.x || 0, y: w.y || 0, w: w.w || 235, h: w.h || 235 }));
+}
+function findLargestGap() {
+  const boxes = activeBoxes();
+  if (!boxes.length) return { x: 40, y: 550, w: 1000, h: 745, area: 1000 * 745 };
+  let best = null;
+  for (const r of GRID_ROWS) for (const c of GRID_COLS) {
+    for (const ww of [490, 1000, 235]) {
+      for (const hh of [490, 745, 235]) {
+        if (c + ww > STAGE_W || r + hh > STAGE_H) continue;
+        const slot = { x: c, y: r, w: ww, h: hh };
+        if (boxes.some((b) => overlaps(slot, b))) continue;
+        const area = ww * hh;
+        if (!best || area > best.area) best = { ...slot, area };
+      }
+    }
+  }
+  return best && best.area >= 490 * 490 ? best : null;
+}
+function renderOverlay() {
+  const ov = $("overlay");
+  if (!cfg || !cur) return;
+  const s = stageScale();
+  ov.style.width = STAGE_W * s + "px";
+  ov.style.height = STAGE_H * s + "px";
+  ov.innerHTML = "";
+  const boxes = activeBoxes();
+  for (const [id, w] of Object.entries(widgets())) {
+    const m = meta(id);
+    if (!m || !w || w.enabled === false) continue;
+    const box = { x: w.x || 0, y: w.y || 0, w: w.w || 235, h: w.h || 235 };
+    const hit = id !== "photos" && boxes.some((o) => o.id !== id && overlaps(box, o));
+    const b = document.createElement("div");
+    b.className = "ovbox" + (id === sel ? " active" : "") + (hit ? " collide" : "");
+    b.dataset.id = id;
+    b.title = m.name + (hit ? " (çakışıyor)" : "");
+    b.style.left = box.x * s + "px";
+    b.style.top = box.y * s + "px";
+    b.style.width = box.w * s + "px";
+    b.style.height = box.h * s + "px";
+    b.innerHTML = `<span class="tag">${esc(m.name)}</span>`;
+    ov.appendChild(b);
+  }
+}
+
+/* Izgara: 4 sütun × 235 px (telefon ana ekranı gibi) */
+const GRID_COLS = [40, 295, 550, 805];
+const GRID_ROWS = [40, 295, 550, 805, 1060, 1315, 1570, 1815];
+const GRID_SIZES = [235, 490, 745, 1000];
+const nearest = (v, arr) => arr.reduce((best, x) => (Math.abs(v - x) < Math.abs(v - best) ? x : best), arr[0]);
+function snapToGrid(w) {
+  if (w.h <= 120) { w.h = 85; w.w = 1000; }
+  else { w.w = nearest(w.w || 235, GRID_SIZES); w.h = nearest(w.h || 235, GRID_SIZES); }
+  const cols = GRID_COLS.filter((c) => c + w.w <= STAGE_W);
+  const rows = GRID_ROWS.filter((r) => r + w.h <= STAGE_H);
+  w.x = nearest(w.x != null ? w.x : 40, cols.length ? cols : [40]);
+  w.y = nearest(w.y != null ? w.y : 40, rows.length ? rows : [40]);
+}
+function overlaps(a, b) {
+  return a.x < b.x + b.w - 10 && a.x + a.w - 10 > b.x && a.y < b.y + b.h - 10 && a.y + a.h - 10 > b.y;
+}
+function collides(box, ignoreId) {
+  for (const [k, o] of Object.entries(widgets())) {
+    if (!o || o.enabled === false || k === ignoreId || k === "photos" || !meta(k)) continue;
+    if (overlaps(box, { x: o.x || 0, y: o.y || 0, w: o.w || 235, h: o.h || 235 })) return true;
+  }
+  return false;
+}
+// Sürüklenen modül öncelikli; çakışanlar en yakın boş yuvaya (önce sürüklenenin eski yerine) kayar.
+// Foto slaytı arka plan katmanı olduğu için çakışma hesabına girmez.
+function resolveCollisions(priorityId, prevSlot) {
+  const ws = widgets();
+  const active = Object.entries(ws).filter(([id, w]) => w && w.enabled !== false && id !== "photos" && meta(id));
+  for (const [, w] of active) snapToGrid(w);
+  const placed = [];
+  if (ws[priorityId] && priorityId !== "photos") placed.push(ws[priorityId]);
+  const others = active.filter(([id]) => id !== priorityId).sort(([, a], [, b]) => (a.y - b.y) || (a.x - b.x));
+  for (const [, w] of others) {
+    if (!placed.some((p) => overlaps(w, p))) { placed.push(w); continue; }
+    const cols = GRID_COLS.filter((c) => c + w.w <= STAGE_W), rows = GRID_ROWS.filter((r) => r + w.h <= STAGE_H);
+    const cands = [];
+    if (prevSlot && cols.includes(prevSlot.x) && rows.includes(prevSlot.y) && !placed.some((p) => overlaps({ x: prevSlot.x, y: prevSlot.y, w: w.w, h: w.h }, p))) cands.push({ x: prevSlot.x, y: prevSlot.y, d: -1 });
+    for (const r of rows) for (const c of cols) {
+      if (!placed.some((p) => overlaps({ x: c, y: r, w: w.w, h: w.h }, p))) cands.push({ x: c, y: r, d: Math.abs(c - w.x) + Math.abs(r - w.y) });
+    }
+    cands.sort((a, b) => a.d - b.d);
+    if (cands.length) { w.x = cands[0].x; w.y = cands[0].y; }
+    else toast("Yeterli boş yer yok — modül üst üste kalabilir", true);
+    placed.push(w);
+  }
+}
+function findSlot(id, wv, hv) {
+  const m = meta(id) || { w: 490, h: 235 };
+  wv = wv || m.w; hv = hv || m.h;
+  if (hv <= 120) { wv = 1000; hv = 85; }
+  const widths = wv >= 750 ? [Math.min(wv, 1000)] : wv >= 400 ? [490, 235] : [235];
+  for (const ww of widths) {
+    const hh = ww === 235 && wv > 235 ? 235 : hv;
+    for (const r of GRID_ROWS) for (const c of GRID_COLS) {
+      if (c + ww > STAGE_W || r + hh > STAGE_H) continue;
+      if (!collides({ x: c, y: r, w: ww, h: hh }, id)) return { x: c, y: r, w: ww, h: hh };
+    }
+  }
+  return { x: 40, y: 40, w: widths[0], h: hv };
+}
+
+function setupOverlay() {
+  const ov = $("overlay");
+  let drag = null;
+  ov.addEventListener("pointerdown", (e) => {
+    const box = e.target.closest(".ovbox");
+    if (!box) { select(null); return; }
+    const w = widgets()[box.dataset.id];
+    if (!w) return;
+    drag = { id: box.dataset.id, box, sx: e.clientX, sy: e.clientY, ox: w.x || 0, oy: w.y || 0, moved: false };
+    try { box.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+  ov.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 8) return; // küçük titreşim tıklama sayılır
+    if (!drag.moved) { snapshot(); drag.moved = true; drag.box.classList.add("dragging"); }
+    const s = stageScale(), w = widgets()[drag.id];
+    drag.nx = clamp(drag.ox + dx / s, 0, STAGE_W - (w.w || 235));
+    drag.ny = clamp(drag.oy + dy / s, 0, STAGE_H - (w.h || 235));
+    drag.box.style.left = drag.nx * s + "px";
+    drag.box.style.top = drag.ny * s + "px";
+  });
+  const end = () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    const w = widgets()[d.id];
+    if (d.moved && w) {
+      const prev = { x: w.x, y: w.y, w: w.w, h: w.h };
+      w.x = Math.round(d.nx); w.y = Math.round(d.ny);
+      snapToGrid(w);
+      resolveCollisions(d.id, prev);
+      setDirty(true);
+      pushPreview();
+    }
+    select(d.id);
+  };
+  ov.addEventListener("pointerup", end);
+  ov.addEventListener("pointercancel", end);
+}
+
+/* ================= ÇEKMECE ================= */
+function select(id) {
+  const next = id && widgets()[id] && meta(id) ? id : null;
+  if (next !== sel) lookOpen = false;
+  sel = next;
+  renderOverlay();
+  renderDrawer();
+  if (matchMedia("(max-width: 820px)").matches) $("drawer").classList.toggle("open", !!sel);
+}
+
+let lookOpen = false;
+function renderDrawer() {
+  const body = $("drawer-body");
+  if (!cfg) return;
+  if (!sel) {
+    $("drawer-title").textContent = "Şablon";
+    body.innerHTML = layoutPanel();
+    bindLayoutPanel();
+    return;
+  }
+  const w = widgets()[sel], m = meta(sel);
+  $("drawer-title").textContent = m.name;
+  const sizeBtns = SIZES.filter(([l]) => l !== "Şerit" || STRIP_OK.has(baseOf(sel)) || (w.h || 0) <= 120).map(([l, sw, sh]) => `<button type="button" data-w="${sw}" data-h="${sh}" class="${Math.abs((w.w || 0) - sw) < 30 && Math.abs((w.h || 0) - sh) < 30 ? "on" : ""}">${l}</button>`).join("");
+  const mult = Math.round((w.sizeMult != null ? w.sizeMult : 1) * 100);
+  const op = w.brightness != null ? w.brightness : 100;
+  const cardOn = w.cardEnabled !== false;
+  const bgOp = w.bgOpacity != null ? w.bgOpacity : 8;
+  const radius = w.borderRadius != null ? w.borderRadius : 28;
+  const segBtn = (key, val, label, curVal) => `<button type="button" data-k="${key}" data-v="${val}" class="${curVal === val ? "on" : ""}">${label}</button>`;
+  const collide = activeBoxes().some((o) => o.id !== sel && overlaps({ x: w.x || 0, y: w.y || 0, w: w.w || 235, h: w.h || 235 }, o));
+  body.innerHTML = `
+    ${collide ? '<div class="gap-note">Bu modül başka biriyle çakışıyor. Sürükleyin veya boyutunu küçültün.</div>' : ""}
+    <div class="sec"><h3>Modül</h3>
+      <div class="fr"><span>Boyut</span></div>
+      <div class="seg" id="size-seg">${sizeBtns}</div>
+    </div>
+    <div class="sec" id="content-sec"><h3>İçerik</h3>${contentFields(sel, w)}</div>
+    ${partsSection(sel, w)}
+    <div class="sec">
+      <h3 class="sec-toggle${lookOpen ? " open" : ""}" id="look-toggle" role="button" tabindex="0" aria-expanded="${lookOpen ? "true" : "false"}">Görünüm</h3>
+      <div class="sec-body${lookOpen ? "" : " collapsed"}" id="look-body">
+        <div class="fr"><span>Yatay hiza</span><div class="seg a-seg" style="width:150px">${segBtn("align", "left", '<i class="ti ti-align-left"></i>', w.align)}${segBtn("align", "center", '<i class="ti ti-align-center"></i>', w.align)}${segBtn("align", "right", '<i class="ti ti-align-right"></i>', w.align)}</div></div>
+        <div class="fr"><span>Dikey hiza</span><div class="seg a-seg" style="width:150px">${segBtn("valign", "top", "Üst", w.valign)}${segBtn("valign", "center", "Orta", w.valign)}${segBtn("valign", "bottom", "Alt", w.valign)}</div></div>
+        <div class="fr"><span>Yazı boyutu</span><input type="range" id="st-mult" min="50" max="250" step="5" value="${mult}" style="width:120px"><span class="val" id="st-mult-v">%${mult}</span></div>
+        <div class="fr"><span>Opaklık</span><input type="range" id="st-op" min="15" max="100" step="5" value="${op}" style="width:120px"><span class="val" id="st-op-v">%${op}</span></div>
+        <div class="fr"><span>Yazı rengi</span><input type="color" id="st-color" value="${esc(w.color || "#ffffff")}"><button class="btn ghost small" id="st-color-reset" type="button">Varsayılan</button></div>
+        <div class="fr"><span>Yazı tipi</span><select id="st-font" style="width:150px">${FONTS.map(([v, l]) => `<option value="${esc(v)}" ${(w.font || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="fr"><span>Arka planlı kart</span><span class="switch"><input type="checkbox" id="st-card" ${cardOn ? "checked" : ""} aria-label="Arka planlı kart"><span></span></span></div>
+        <div id="card-opts" style="display:${cardOn ? "flex" : "none"};flex-direction:column;gap:10px">
+          <div class="fr"><span>Kart rengi</span><input type="color" id="st-bg" value="${esc(w.bgColor || "#000000")}"></div>
+          <div class="fr"><span>Kart opaklığı</span><input type="range" id="st-bgop" min="0" max="100" step="2" value="${bgOp}" style="width:120px"><span class="val" id="st-bgop-v">%${bgOp}</span></div>
+          <div class="fr"><span>Köşe</span><input type="range" id="st-radius" min="0" max="60" step="2" value="${radius}" style="width:120px"><span class="val" id="st-radius-v">${radius}px</span></div>
+          <div class="fr"><span>Çerçeve rengi</span><input type="color" id="st-border" value="${esc(w.borderColor || "#38bdf8")}"></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec" style="flex-direction:row;gap:8px">
+      ${CLONE_OK.has(baseOf(sel)) ? '<button class="btn small" id="w-dup" type="button"><i class="ti ti-copy"></i>Çoğalt</button>' : ""}
+      <span class="spacer"></span>
+      <button class="btn small danger" id="w-remove" type="button"><i class="ti ti-trash"></i>Aynadan kaldır</button>
+    </div>`;
+  bindWidgetPanel(sel, w);
+}
+
+function changed(rerenderOverlay) {
+  setDirty(true);
+  pushPreview();
+  if (rerenderOverlay) renderOverlay();
+}
+
+function bindWidgetPanel(id, w) {
+  $("size-seg").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    snapshot();
+    const prev = { x: w.x, y: w.y, w: w.w, h: w.h };
+    w.w = +b.dataset.w; w.h = +b.dataset.h;
+    snapToGrid(w);
+    resolveCollisions(id, prev);
+    changed(true);
+    renderDrawer();
+  }));
+  $("drawer-body").querySelectorAll(".a-seg button").forEach((b) => b.addEventListener("click", () => {
+    w[b.dataset.k] = b.dataset.v;
+    b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    changed();
+  }));
+  const range = (elId, valId, fmt, apply) => {
+    const el = $(elId), val = $(valId);
+    if (!el || !val) return;
+    el.addEventListener("input", (e) => { const v = +e.target.value; val.textContent = fmt(v); apply(v); changed(); });
+  };
+  range("st-mult", "st-mult-v", (v) => "%" + v, (v) => { w.sizeMult = v / 100; });
+  range("st-op", "st-op-v", (v) => "%" + v, (v) => { w.brightness = v; });
+  range("st-bgop", "st-bgop-v", (v) => "%" + v, (v) => { w.bgOpacity = v; });
+  range("st-radius", "st-radius-v", (v) => v + "px", (v) => { w.borderRadius = v; });
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+  on("st-color", "input", (e) => { w.color = e.target.value; changed(); });
+  on("st-color-reset", "click", () => { delete w.color; if ($("st-color")) $("st-color").value = "#ffffff"; changed(); });
+  on("st-font", "change", (e) => { if (e.target.value) w.font = e.target.value; else delete w.font; changed(); });
+  on("st-card", "change", (e) => { w.cardEnabled = e.target.checked; if ($("card-opts")) $("card-opts").style.display = e.target.checked ? "flex" : "none"; changed(); });
+  on("st-bg", "input", (e) => { w.bgColor = e.target.value; changed(); });
+  on("st-border", "input", (e) => { w.borderColor = e.target.value; w.customBorder = true; changed(); });
+  on("w-dup", "click", () => duplicateWidget(id));
+  on("w-remove", "click", () => { const name = meta(id).name; setEnabled(id, false); toast(name + " aynadan kaldırıldı"); });
+  const lookToggle = $("look-toggle"), lookBody = $("look-body");
+  if (lookToggle && lookBody) {
+    const flip = () => {
+      lookOpen = lookBody.classList.toggle("collapsed") === false;
+      lookToggle.classList.toggle("open", lookOpen);
+      lookToggle.setAttribute("aria-expanded", lookOpen ? "true" : "false");
+    };
+    lookToggle.addEventListener("click", flip);
+    lookToggle.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  }
+  bindContent(id, w);
+  bindParts(id, w);
+}
+
+/* ---------- Göster / gizle parçaları ---------- */
+function partsSection(id, w) {
+  const parts = WIDGET_PARTS[baseOf(id)];
+  if (!parts) return "";
+  const hidden = Array.isArray(w.hide) ? w.hide : [];
+  const rows = Object.entries(parts).map(([p, hint]) =>
+    `<label class="chk"><input type="checkbox" data-part="${p}" ${hidden.includes(p) ? "" : "checked"}>${PART_LABELS[p]}<span class="dim" style="margin-left:auto;font-size:12px">${esc(hint)}</span></label>`
+  ).join("");
+  return `<div class="sec" id="parts-sec"><h3>Göster</h3>${rows}<div class="dim" id="parts-note" style="font-size:12px;display:none">En az bir parça açık kalmalı.</div></div>`;
+}
+
+function bindParts(id, w) {
+  const sec = $("parts-sec");
+  if (!sec) return;
+  const boxes = [...sec.querySelectorAll("input[data-part]")];
+  boxes.forEach((cb) => cb.addEventListener("change", () => {
+    if (PARTS_NEED_ONE.has(baseOf(id)) && !boxes.some((b) => b.checked)) {
+      cb.checked = true;
+      $("parts-note").style.display = "";
+      return;
+    }
+    $("parts-note").style.display = "none";
+    const hide = boxes.filter((b) => !b.checked).map((b) => b.dataset.part);
+    if (hide.length) w.hide = hide; else delete w.hide;
+    changed();
+  }));
+}
+
+/* ---------- Modüle özel içerik alanları ----------
+   data-k: alan adı · data-t: tür (text|num|int|bool|lines|csv|coords|symbols|events) · data-scope="pharmacy": settings.pharmacy */
+function contentFields(id, w) {
+  const b = baseOf(id);
+  const txt = (k, label, ph, val = w[k]) => `<label class="f"><span>${label}</span><input type="text" data-k="${k}" data-t="text" placeholder="${esc(ph || "")}" value="${esc(val || "")}"></label>`;
+  const num = (k, label, ph, val = w[k], t = "num") => `<label class="f"><span>${label}</span><input type="number" step="any" data-k="${k}" data-t="${t}" placeholder="${esc(ph || "")}" value="${val != null ? esc(val) : ""}"></label>`;
+  const area = (k, label, ph, val, t = "lines") => `<label class="f"><span>${label}</span><textarea data-k="${k}" data-t="${t}" placeholder="${esc(ph || "")}">${esc(val || "")}</textarea></label>`;
+  const chk = (k, label, on) => `<label class="chk"><input type="checkbox" data-k="${k}" data-t="bool" ${on ? "checked" : ""}>${label}</label>`;
+  const selectF = (k, label, opts, val, t = "text") => `<label class="f"><span>${label}</span><select data-k="${k}" data-t="${t}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(val) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+  switch (b) {
+    case "weather":
+      return txt("cityName", "Şehir adı", "Ümraniye") +
+        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${num("lat", "Enlem", "41.03")}${num("lon", "Boylam", "29.10")}</div>` +
+        chk("showCurrent", "Anlık durum", w.showCurrent !== false) + chk("showHourly", "Saatlik tahmin", w.showHourly !== false) +
+        chk("showForecast", "3 günlük tahmin", w.showForecast !== false) + chk("showDetails", "Nem, rüzgâr, hissedilen", w.showDetails !== false) +
+        chk("showAdvice", "Kıyafet önerisi", w.showAdvice !== false) + chk("showCity", "Şehir adı", w.showCity !== false);
+    case "clock":
+      return selectF("clockType", "Saat tipi", [["digital", "Dijital"], ["analog", "Analog"]], w.clockType || (id === "clock_analog" ? "analog" : "digital")) +
+        selectF("dateStyle", "Tarih", [["full", "26 Ekim 2026 Pazartesi"], ["medium", "26 Eki 2026"], ["numeric", "26.10.2026"]], w.dateStyle || "full") +
+        chk("onlyTime", "Yalnız saat (tarihsiz)", !!w.onlyTime) + chk("showSeconds", "Saniye", w.showSeconds !== false) + chk("format12h", "12 saat (AM/PM)", !!w.format12h);
+    case "calendar":
+      return selectF("calViewMode", "Görünüm", [["badge", "Bugünün tarihi"], ["month", "Aylık takvim"]], w.calViewMode || (id === "calendar_month" ? "month" : "badge")) +
+        selectF("weekStart", "Hafta başı", [["Pt", "Pazartesi"], ["Pz", "Pazar"]], w.weekStart || "Pt");
+    case "route": {
+      const coords = w.lat != null && w.lon != null ? `${w.lat}, ${w.lon}` : "";
+      return txt("title", "Başlık", "Ümraniye") +
+        `<label class="f"><span>Harita merkezi (enlem, boylam)</span><input type="text" data-k="coords" data-t="coords" placeholder="41.034, 29.080" value="${esc(coords)}"></label>` +
+        selectF("zoom", "Yakınlık", [["11", "Şehir"], ["12", "İlçe"], ["13", "İlçe içi"], ["14", "Mahalle"]], w.zoom || 11, "int");
+    }
+    case "bus":
+      return `<label class="f"><span>Hatlar (virgülle)</span><input type="text" data-k="lines" data-t="csv" placeholder="20K, 14K" value="${esc((w.lines || []).join(", "))}"></label><span class="hint">Durak, hava durumu modülündeki konuma göre bulunur.</span>`;
+    case "transit":
+      return `<label class="f"><span>Yalnız bu hatlar (virgülle, boş = tümü)</span><input type="text" data-k="lines" data-t="csv" placeholder="M4, M5, M7, Marmaray" value="${esc((w.lines || []).join(", "))}"></label><span class="hint">Metro İstanbul arıza/duyuru listesi. Sorun yoksa “Hatlar normal” yazar.</span>`;
+    case "packages":
+      return area("items", "Paketler (her satır: Ad | Durum | Tarih)", "Trendyol kulaklık | Yolda | 31.10\nAmazon kitap | Kargoda | Bugün", (w.items || []).map((it) => typeof it === "string" ? it : [it.name, it.status, it.eta].filter(Boolean).join(" | ")).join("\n"), "packages") +
+        `<span class="hint">Manuel liste. Teslim edilenleri silin veya durumu güncelleyin.</span>`;
+    case "guest":
+      return txt("title", "Başlık", "Misafir Wi‑Fi") + txt("welcome", "Karşılama", "Hoş geldiniz") +
+        txt("wifiSsid", "Wi‑Fi adı", "Ev_Misafir") +
+        `<label class="f"><span>Wi‑Fi şifresi</span><input type="password" data-k="wifiPass" data-t="text" autocomplete="new-password" value="${esc(w.wifiPass || "")}"></label>` +
+        `<span class="hint">QR kod yerelde üretilir; şifre üçüncü tarafa gönderilmez.</span>`;
+    case "outfit":
+      return `<span class="hint">Hissedilen sıcaklık, rüzgâr ve yağışa göre kıyafet önerir. Konum hava durumu modülünden alınır.</span>`;
+    case "news":
+      return `<label class="f"><span>RSS adresi</span><input type="url" data-k="rssUrl" data-t="text" placeholder="https://feeds.bbci.co.uk/turkce/rss.xml" value="${esc(w.rssUrl || "")}"></label><span class="hint">Boş bırakılırsa BBC Türkçe.</span>`;
+    case "quote":
+      return area("quotes", "Sözler (her satır: Söz|Yazar)", "Akıl yaşta değil baştadır.|Atasözü", (w.quotes || []).join("\n")) + `<span class="hint">Boş bırakılırsa hazır listeden seçilir.</span>`;
+    case "events":
+      return area("items", "Her satır: Ad | GG.AA[.YYYY] | dogum veya sayac", "Ayşe | 14.03 | dogum", (w.items || []).map((it) => `${it.name} | ${it.date} | ${it.type || "sayac"}`).join("\n"), "events");
+    case "notes":
+      return area("items", "Notlar (her satıra bir tane)", "Süt al", (w.items || []).join("\n"));
+    case "quicknotes":
+      return area("noteText", "Not", "Akşam ekmek almayı unutma", w.noteText, "text") + txt("wifiSsid", "Misafir Wi-Fi adı", "Ev_Misafir") +
+        `<label class="f"><span>Wi-Fi şifresi</span><input type="password" data-k="wifiPass" data-t="text" autocomplete="new-password" value="${esc(w.wifiPass || "")}"></label><span class="hint">Wi-Fi adı girilirse aynada okutulabilir QR kodu çıkar (1×1'den büyük kutularda). Şifre aynada yazıyla gösterilmez ama config içinde saklanır; misafir ağında paneli açmayın.</span>`;
+    case "countdown":
+      return txt("title", "Başlık", "Yılbaşına kalan") + txt("icon", "Simge", "⏳") + txt("targetDate", "Hedef tarih", "2027-06-25 veya 2027-06-25T18:30") + `<span class="hint">Boş bırakılırsa bir sonraki yılbaşı.</span>`;
+    case "greeting":
+      return selectF("type", "Tür", [["time", "Saate göre otomatik"], ["custom", "Özel mesaj"]], w.type || "time") + txt("text", "Özel mesaj", "Hoş geldin!");
+    case "finance": {
+      const chosen = Array.isArray(w.selectedItems) ? w.selectedItems : ["usd", "eur", "gold_gram"];
+      const items = [["usd", "Dolar"], ["eur", "Euro"], ["gbp", "Sterlin"], ["gold_gram", "Gram altın"], ["gold_quarter", "Çeyrek altın"]];
+      return `<div class="f"><span>Gösterilecekler</span><div class="chips" data-group="selectedItems">${items.map(([v, l]) => `<label><input type="checkbox" value="${v}" ${chosen.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div></div>` +
+        selectF("style", "Düzen", [["col", "Alt alta"], ["row", "Yan yana"], ["grid", "Izgara"]], w.style || "col");
+    }
+    case "crypto": {
+      const coins = Array.isArray(w.coins) && w.coins.length ? w.coins : (w.coinId ? [w.coinId] : ["bitcoin", "ethereum", "solana"]);
+      const all = [["bitcoin", "BTC"], ["ethereum", "ETH"], ["solana", "SOL"], ["ripple", "XRP"], ["binancecoin", "BNB"], ["avalanche-2", "AVAX"], ["dogecoin", "DOGE"], ["cardano", "ADA"], ["polkadot", "DOT"], ["chainlink", "LINK"], ["toncoin", "TON"]];
+      return `<div class="f"><span>Coinler (sırayla döner)</span><div class="chips" data-group="coins">${all.map(([v, l]) => `<label><input type="checkbox" value="${v}" ${coins.includes(v) ? "checked" : ""}>${l}</label>`).join("")}</div></div>` +
+        num("rotateSec", "Geçiş süresi (saniye)", "30", w.rotateSec, "int");
+    }
+    case "ticker":
+      return area("symbols", "Semboller (her satır: BORSA:KOD|Etiket)", "FX_IDC:USDTRY|USD/TRY", (w.symbols || []).map((s) => `${s.proName}|${s.title}`).join("\n"), "symbols") + `<span class="hint">Boş bırakılırsa döviz, altın, ABD endeksleri ve kripto. BIST sembolleri TradingView'in ücretsiz bandında gösterilmez ("!" çıkar).</span>`;
+    case "photos":
+      return selectF("fitMode", "Sığdırma", [["ambient", "Tamamı görünsün"], ["cover", "Kutuyu doldur"]], w.fitMode === "cover" ? "cover" : "ambient") +
+        `<button class="btn small" type="button" data-goto="photos"><i class="ti ti-photo"></i>Fotoğrafları yönet</button>`;
+    case "pharmacy": {
+      const ph = S().pharmacy || {};
+      const p = (k, label, phd, t = "text") => `<label class="f"><span>${label}</span><input type="${t === "text" ? "text" : "number"}" step="any" data-scope="pharmacy" data-k="${k}" data-t="${t}" placeholder="${esc(phd)}" value="${esc(ph[k] != null ? ph[k] : "")}"></label>`;
+      return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${p("il", "İl", "İstanbul")}${p("ilce", "İlçe", "Ümraniye")}</div>` + p("mahalle", "Mahalle (öne alınır)", "Mahalle adı") +
+        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${p("lat", "Ev enlemi", "41.0300", "num")}${p("lon", "Ev boylamı", "29.1000", "num")}</div>` +
+        `<label class="f"><span>Kaç eczane</span><select data-scope="pharmacy" data-k="count" data-t="int">${[1, 2, 3, 5].map((n) => `<option value="${n}" ${(ph.count || 1) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>` +
+        `<span class="hint">İstanbul Eczacı Odası'ndan eve en yakın nöbetçiler gelir.</span>`;
+    }
+    case "astrology": {
+      const signs = [["koc", "Koç"], ["boga", "Boğa"], ["ikizler", "İkizler"], ["yengec", "Yengeç"], ["aslan", "Aslan"], ["basak", "Başak"], ["terazi", "Terazi"], ["akrep", "Akrep"], ["yay", "Yay"], ["oglak", "Oğlak"], ["kova", "Kova"], ["balik", "Balık"]];
+      return selectF("sign", "Burç", signs, w.sign || "aslan") + txt("userName", "Hitap edilecek ad", "Adınız") +
+        `<button class="btn small" type="button" data-refresh="/api/astrology?refresh=true"><i class="ti ti-refresh"></i>Yorumu yenile</button>`;
+    }
+    case "brief":
+      return `<span class="hint">Bugünün (18:00'den sonra yarının) havası ve yağış ihtimali, takvimdeki bugünkü ilk etkinlik ve en yakın nöbetçi eczane. Konum hava durumu modülünden, eczane ayarları eczane modülünden alınır.</span>`;
+    case "menu":
+      return `<span class="hint">Gemini her gün mevsime uygun bir akşam menüsü önerir.</span><button class="btn small" type="button" data-refresh="/api/menu?refresh=true"><i class="ti ti-refresh"></i>Yeni menü üret</button>`;
+    case "agenda":
+      return `<label class="f"><span>Takvim ICS adresi (gizli adres)</span><input type="url" id="agenda-url" placeholder="https://…/basic.ics"></label><button class="btn small" type="button" id="agenda-save">Kaydet</button><span class="hint" id="agenda-status">Adres tarayıcıya geri gönderilmez; cihazdaki secrets.json'a yazılır.</span>`;
+    default:
+      return `<span class="hint">Bu modül verisini kendisi çeker; ayarı yok.</span>`;
+  }
+}
+
+function readField(el) {
+  const t = el.dataset.t, v = el.type === "checkbox" ? el.checked : el.value;
+  switch (t) {
+    case "bool": return !!v;
+    case "num": return v === "" ? null : parseFloat(v);
+    case "int": return v === "" ? null : parseInt(v, 10);
+    case "lines": return v.split("\n").map((s) => s.trim()).filter(Boolean);
+    case "csv": return v.split(",").map((s) => s.trim()).filter(Boolean);
+    case "symbols": return v.split("\n").map((l) => l.split("|")).filter((p) => p.length >= 2 && p[0].trim() && p[1].trim()).map((p) => ({ proName: p[0].trim(), title: p[1].trim() }));
+    case "events": return v.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter((p) => p[0] && p[1]).map((p) => ({ name: p[0], date: p[1], type: p[2] === "dogum" ? "dogum" : "sayac" }));
+    case "packages": return v.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter((p) => p[0]).map((p) => ({ name: p[0], status: p[1] || "", eta: p[2] || "" }));
+    default: return typeof v === "string" ? v.trim() : v;
+  }
+}
+
+function bindContent(id, w) {
+  const sec = $("content-sec");
+  sec.querySelectorAll("[data-k]").forEach((el) => {
+    const apply = () => {
+      const val = readField(el);
+      if (el.dataset.t === "coords") {
+        const [a, b] = String(val).split(",").map((s) => parseFloat(s));
+        if (Number.isFinite(a) && Number.isFinite(b)) { w.lat = a; w.lon = b; w.mode = "area"; w.noRoute = true; }
+      } else if (el.dataset.scope === "pharmacy") {
+        S().pharmacy = S().pharmacy || {};
+        S().pharmacy[el.dataset.k] = val;
+      } else {
+        w[el.dataset.k] = val;
+      }
+      changed();
+    };
+    el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input", apply);
+  });
+  sec.querySelectorAll("[data-group]").forEach((g) => g.addEventListener("change", () => {
+    const vals = [...g.querySelectorAll("input:checked")].map((i) => i.value);
+    w[g.dataset.group] = vals;
+    if (g.dataset.group === "coins") { if (!vals.length) w.coins = ["bitcoin"]; w.coinId = w.coins[0]; }
+    changed();
+  }));
+  sec.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => show(b.dataset.goto)));
+  sec.querySelectorAll("[data-refresh]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      const extra = baseOf(id) === "astrology" ? `&sign=${encodeURIComponent(w.sign || "aslan")}&name=${encodeURIComponent(w.userName || "")}` : "";
+      const r = await api(b.dataset.refresh + extra, { auth: true });
+      if (r.status === 401) throw new Error("Yönetici şifresi gerekli");
+      const d = await r.json();
+      toast(d.source === "gemini" ? "Yenilendi" : "Yapay zekâya ulaşılamadı, yedek içerik gösteriliyor", d.source !== "gemini");
+      const f = $("edit-frame");
+      if (f.contentWindow) f.contentWindow.location.reload(); // önizleme yeni içeriği çeksin
+    } catch (e) { toast("Yenilenemedi: " + e.message, true); }
+    b.disabled = false;
+  }));
+  if ($("agenda-save")) $("agenda-save").addEventListener("click", async () => {
+    $("agenda-status").textContent = "Kaydediliyor…";
+    try {
+      const r = await api("/api/agenda/seturl", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: $("agenda-url").value.trim() }) });
+      const d = await r.json();
+      $("agenda-status").textContent = r.ok ? (d.set ? "Kaydedildi." : "Temizlendi.") : "Olmadı: " + (d.error || r.status);
+    } catch (e) { $("agenda-status").textContent = "Olmadı: " + e.message; }
+  });
+}
+
+/* ---------- Seçim yokken: modül listesi + şablon görünümü ---------- */
+function layoutPanel() {
+  const l = layout();
+  if (!l) return "";
+  const size = Math.round((l.fontSize != null ? l.fontSize : 1) * 100);
+  const gap = findLargestGap();
+  const list = Object.entries(widgets()).filter(([id, w]) => w && w.enabled !== false && meta(id))
+    .map(([id, w]) => `<div class="mod-item" data-id="${esc(id)}"><i class="ti ti-${meta(id).icon}"></i>${esc(meta(id).name)}<small>${(SIZES.find(([, a, b]) => Math.abs(w.w - a) < 30 && Math.abs(w.h - b) < 30) || ["özel"])[0]}</small></div>`).join("");
+  return `
+    ${l.art ? artPanel() : ""}
+    ${gap ? '<div class="gap-note">Büyük boş alan var. “Modül ekle” ile doldurabilir veya mevcutları kaydırabilirsiniz.</div>' : ""}
+    <div class="sec"><h3>Ekrandaki modüller</h3><div class="mod-list">${list || '<span class="hint">Henüz modül yok. “Modül ekle” ile başlayın.</span>'}</div></div>
+    <div class="sec"><h3>Şablon görünümü</h3>
+      <div class="fr"><span>Yön</span><div class="seg" id="lp-orient" style="width:150px"><button type="button" data-v="portrait" class="${l.orientation !== "landscape" ? "on" : ""}">Dikey</button><button type="button" data-v="landscape" class="${l.orientation === "landscape" ? "on" : ""}">Yatay</button></div></div>
+      <div class="fr"><span>Yazı tipi</span><select id="lp-font" style="width:150px">${FONTS.map(([v, lab]) => `<option value="${esc(v)}" ${((l.font && l.font !== "inherit") ? l.font : "") === v ? "selected" : ""}>${v ? lab : "Sistem"}</option>`).join("")}</select></div>
+      <div class="fr"><span>Yazı boyutu</span><input type="range" id="lp-size" min="60" max="160" step="5" value="${size}" style="width:120px"><span class="val" id="lp-size-v">%${size}</span></div>
+      ${l.art ? "" : `<div class="fr"><span>Arka plan</span><input type="color" id="lp-bg" value="${esc(/^#[0-9a-f]{6}$/i.test(l.bgColor || "") ? l.bgColor : "#000000")}"></div>
+      <span class="hint">Aynada en temiz görüntü için arka planı siyah bırakın.</span>`}
+    </div>`;
+}
+function bindLayoutPanel() {
+  const l = layout();
+  if (!l) return;
+  if (l.art) bindArtPanel();
+  document.querySelectorAll(".mod-item").forEach((el) => el.addEventListener("click", () => select(el.dataset.id)));
+  $("lp-orient").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    if ((l.orientation === "landscape" ? "landscape" : "portrait") === b.dataset.v) return;
+    snapshot();
+    l.orientation = b.dataset.v;
+    applyStageDims();
+    changed(true);
+    renderDrawer();
+  }));
+  $("lp-font").addEventListener("change", (e) => { l.font = e.target.value || "inherit"; changed(); });
+  $("lp-size").addEventListener("input", (e) => { l.fontSize = +e.target.value / 100; $("lp-size-v").textContent = "%" + e.target.value; changed(); });
+  const lpBg = $("lp-bg");
+  if (lpBg) lpBg.addEventListener("input", (e) => { l.bgType = "color"; l.bgColor = e.target.value; changed(); });
+}
+
+/* ================= MODÜL EKLE / KALDIR / ÇOĞALT ================= */
+function setEnabled(id, on) {
+  snapshot();
+  const ws = widgets(), m = meta(id) || { w: 490, h: 235 };
+  if (on) {
+    const ex = ws[id];
+    const fits = ex && ex.x != null && ex.y != null && ex.x + (ex.w || m.w) <= STAGE_W && ex.y + (ex.h || m.h) <= STAGE_H &&
+      !collides({ x: ex.x, y: ex.y, w: ex.w || m.w, h: ex.h || m.h }, id);
+    if (ex && fits) ex.enabled = true;
+    else {
+      const slot = findSlot(id, ex && ex.w, ex && ex.h);
+      ws[id] = Object.assign(ex || { cardEnabled: true, bgColor: "#000000", bgOpacity: 8, borderRadius: 28, borderColor: "#38bdf8" }, slot, { enabled: true });
+    }
+    changed(true);
+    select(id);
+  } else {
+    if (ws[id]) ws[id].enabled = false;
+    changed(true);
+    select(null);
+  }
+}
+function duplicateWidget(id) {
+  snapshot();
+  const ws = widgets(), b = baseOf(id);
+  let n = 2;
+  while (ws[`${b}_${n}`]) n++;
+  const nid = `${b}_${n}`;
+  const src = ws[id] || {};
+  ws[nid] = Object.assign(JSON.parse(JSON.stringify(src)), findSlot(nid, src.w, src.h), { enabled: true });
+  changed(true);
+  select(nid);
+  toast(meta(nid).name + " eklendi");
+}
+
+let galleryCat = "all";
+function openGallery() {
+  $("gallery-search").value = "";
+  galleryCat = "all";
+  renderGallery();
+  $("gallery").classList.add("open");
+  setTimeout(() => $("gallery-search").focus(), 40);
+}
+function renderGallery() {
+  const q = $("gallery-search").value.trim().toLocaleLowerCase("tr-TR");
+  $("gallery-cats").innerHTML = [["all", "Tümü"], ...Object.entries(CATS)].map(([k, l]) => `<button type="button" data-cat="${k}" class="${galleryCat === k ? "on" : ""}">${l}</button>`).join("");
+  $("gallery-cats").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { galleryCat = b.dataset.cat; renderGallery(); }));
+  const ws = widgets();
+  $("gallery-grid").innerHTML = Object.entries(META)
+    .filter(([, m]) => (galleryCat === "all" || m.cat === galleryCat) && (!q || m.name.toLocaleLowerCase("tr-TR").includes(q)))
+    .map(([id, m]) => {
+      const added = ws[id] && ws[id].enabled !== false;
+      const pw = Math.max(8, Math.round((m.w / 1000) * 28));
+      const ph = Math.max(6, Math.round((m.h / 1920) * 18));
+      const sizeLabel = (SIZES.find(([, a, b]) => a === m.w && b === m.h) || ["özel"])[0];
+      const canDup = CLONE_OK.has(m.base || id);
+      return `<button type="button" class="gal-item${added ? " added" : ""}" data-id="${id}"><i class="ti ti-${m.icon}"></i><span class="gal-sil" aria-hidden="true"><i style="left:4px;top:3px;width:${pw}px;height:${ph}px"></i></span><span><b>${esc(m.name)}</b><small>${added ? (canDup ? "Ekranda · tıkla, bir tane daha ekle" : "Ekranda · tıkla, ayarlarını aç") : CATS[m.cat] + " · " + sizeLabel}</small></span></button>`;
+    }).join("");
+  $("gallery-grid").querySelectorAll(".gal-item").forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.id;
+    $("gallery").classList.remove("open");
+    if (widgets()[id] && widgets()[id].enabled !== false) {
+      if (CLONE_OK.has(META[id].base || id)) duplicateWidget(id);
+      else select(id); // kopyası aynada çizilmeyen modül: mevcut olanı seç
+    }
+    else { setEnabled(id, true); toast(META[id].name + " eklendi"); }
+  }));
+}
+
+/* ================= DÜZEN GÖRÜNÜMÜ ================= */
+function applyStageDims() {
+  const d = stageDimsFor(layout());
+  STAGE_W = d.w; STAGE_H = d.h;
+  fitFrame();
+}
+function refreshLayoutSelect() {
+  const isArt = !!(layout() && layout().art);
+  if (!isArt) lastMirrorCur = cur;
+  // Ayna sekmesinde yalnızca ayna şablonları listelenir; tablo sekmesinde tek tablo düzeni olduğu için seçici gizlenir
+  $("layout-select").innerHTML = mirrorLayoutNames().map((n) => `<option value="${esc(n)}" ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("");
+  $("layout-select").style.display = isArt ? "none" : "";
+  $("lt-seg").querySelectorAll("button").forEach((b) => { const on = (b.dataset.t === "art") === isArt; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+}
+function updateLiveBadge() {
+  if (!cfg || !cur) return;
+  const live = liveLayoutName() === cur;
+  const weekly = S().activeLayoutMode === "weekly";
+  $("live-badge").title = live ? "Aynada gösteriliyor" : weekly ? "Bugün haftalık planda değil" : S().activeLayoutMode === "daynight" ? "Şu an bu düzen aynada değil" : "Aynada değil";
+  $("live-badge").innerHTML = live
+    ? `<span class="dot ok"></span><span class="lb-txt">Aynada gösteriliyor</span>`
+    : weekly ? `<span class="dot"></span><span class="lb-txt">Bugün haftalık planda değil</span>`
+    : `<span class="dot"></span><span class="lb-txt">Aynada değil</span> <button class="btn small ghost" id="make-live" type="button">Aynada göster</button>`;
+  const ml = $("make-live");
+  if (ml) ml.addEventListener("click", () => setLive(cur));
+}
+function renderLayoutView() {
+  refreshLayoutSelect();
+  applyStageDims();
+  if (sel && !(widgets()[sel] && widgets()[sel].enabled !== false)) sel = null;
+  renderDrawer();
+  updateLiveBadge();
+  pushPreview();
+}
+async function setLive(name) {
+  S().activeLayoutMode = "manual";
+  S().manualActiveLayout = name;
+  await saveOrToast(`“${name}” aynada gösteriliyor`);
+  renderPlan();
+  updateLiveBadge();
+}
+
+/* ================= PLAN ================= */
+function miniPreview(l) {
+  const d = stageDimsFor(l);
+  const boxes = Object.entries(l.widgets || {}).filter(([id, w]) => w && w.enabled !== false && meta(id))
+    .map(([, w]) => `<i style="left:${(w.x / d.w) * 100}%;top:${(w.y / d.h) * 100}%;width:${(w.w / d.w) * 100}%;height:${(w.h / d.h) * 100}%"></i>`).join("");
+  return `<div class="mini${l.orientation === "landscape" ? " land" : ""}">${boxes}</div>`;
+}
+const planMode = () => { const m = S().activeLayoutMode; return m === "weekly" || m === "daynight" ? m : "manual"; };
+function dayNightDefaults() {
+  const names = Object.keys(cfg.layouts);
+  const art = names.find((n) => cfg.layouts[n].art), mir = names.find((n) => !cfg.layouts[n].art) || names[0];
+  const dn = S().dayNight = { dayStart: "07:00", nightStart: "19:00", auto: false, offsetMin: 0, ...(S().dayNight || {}) };
+  if (!dn.dayLayout || !cfg.layouts[dn.dayLayout]) dn.dayLayout = mir;
+  if (!dn.nightLayout || !cfg.layouts[dn.nightLayout]) dn.nightLayout = art || mir;
+  return dn;
+}
+function renderDayNight() {
+  const dn = dayNightDefaults(), names = Object.keys(cfg.layouts);
+  const opts = (sel) => names.map((n) => `<option value="${esc(n)}" ${n === sel ? "selected" : ""}>${esc(n)}${cfg.layouts[n].art ? " (tablo)" : ""}</option>`).join("");
+  $("dn-card").innerHTML = `
+    <div class="row"><div class="lbl">Gündüz düzeni<span class="sub">Gün aydınlıkken gösterilir.</span></div><select id="dn-day" style="width:auto;min-width:180px">${opts(dn.dayLayout)}</select></div>
+    <div class="row"><div class="lbl">Akşam düzeni<span class="sub">Hava kararınca gösterilir. Tablo düzeni seçersen akşam ayna tabloya döner.</span></div><select id="dn-night" style="width:auto;min-width:180px">${opts(dn.nightLayout)}</select></div>
+    <div class="row"><label for="dn-auto">Geçişi güneşe göre yap<span class="sub">Gün doğumu ve batımına göre otomatik (konum: hava durumu modülü).</span></label><span class="switch"><input type="checkbox" id="dn-auto" ${dn.auto ? "checked" : ""}><span></span></span></div>
+    <div class="row" id="dn-times"><div class="lbl">Sabit saatler<span class="sub">Gündüz düzeni başlangıcı ve akşam düzeni başlangıcı.</span></div>
+      <div style="display:flex;gap:8px;align-items:center"><input type="time" id="dn-start" value="${esc(dn.dayStart)}"><span>→</span><input type="time" id="dn-end" value="${esc(dn.nightStart)}"></div></div>
+    <div class="row"><div class="lbl">Kaydırma (dk)<span class="sub">Geçişi öne (−) veya geriye (+) al. Güneşe göre modda da çalışır.</span></div><input type="number" id="dn-off" step="5" min="-180" max="180" value="${Number(dn.offsetMin) || 0}" style="width:90px"></div>`;
+  $("dn-times").style.display = dn.auto ? "none" : "";
+  if (!names.some((n) => cfg.layouts[n].art)) $("dn-card").insertAdjacentHTML("beforeend", `<div class="row"><div class="lbl" style="color:var(--text2)">Henüz tablo düzenin yok. “Düzen” sekmesinde “Tablo düzeni”ne geç; şablon otomatik oluşur, sonra buradan akşam düzeni olarak seç.</div></div>`);
+  const upd = (m) => { updateLiveBadge(); renderPlanList(); saveSettingsSoon(m || "Gündüz/akşam kaydedildi"); };
+  $("dn-day").addEventListener("change", (e) => { dn.dayLayout = e.target.value; upd(); });
+  $("dn-night").addEventListener("change", (e) => { dn.nightLayout = e.target.value; upd(); });
+  $("dn-auto").addEventListener("change", (e) => { dn.auto = e.target.checked; $("dn-times").style.display = dn.auto ? "none" : ""; upd(); });
+  $("dn-start").addEventListener("change", (e) => { if (e.target.value) { dn.dayStart = e.target.value; upd(); } });
+  $("dn-end").addEventListener("change", (e) => { if (e.target.value) { dn.nightStart = e.target.value; upd(); } });
+  $("dn-off").addEventListener("change", (e) => { dn.offsetMin = Math.max(-180, Math.min(180, Number(e.target.value) || 0)); upd(); });
+}
+function renderPlan() {
+  if (!cfg) return;
+  const s = S(), names = Object.keys(cfg.layouts), live = liveLayoutName();
+  const mode = planMode();
+  $("mode-seg").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
+  $("week-group").style.display = mode === "weekly" ? "" : "none";
+  $("dn-group").style.display = mode === "daynight" ? "" : "none";
+  if (mode === "daynight") renderDayNight();
+  cfg.weekPlan = cfg.weekPlan || {};
+  const today = String(new Date().getDay());
+  $("week").innerHTML = DAYS.map(([k, l]) => `<label class="f${k === today ? " today" : ""}"><span>${l}</span><select data-day="${k}">${names.map((n) => `<option value="${esc(n)}" ${(cfg.weekPlan[k] || names[0]) === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`).join("");
+  $("week").querySelectorAll("select").forEach((el) => el.addEventListener("change", () => { cfg.weekPlan[el.dataset.day] = el.value; updateLiveBadge(); renderPlanList(); saveSettingsSoon("Haftalık plan kaydedildi"); }));
+  renderPlanList();
+}
+function renderPlanList() {
+  const names = Object.keys(cfg.layouts), live = liveLayoutName(), mode = planMode();
+  $("tmpl-list").innerHTML = names.map((n) => {
+    const l = cfg.layouts[n], count = Object.entries(l.widgets || {}).filter(([id, w]) => w && w.enabled !== false && meta(id)).length;
+    return `<div class="tmpl" data-name="${esc(n)}">${miniPreview(l)}<div class="name"><b>${esc(n)}</b><span>${count} modül · ${l.orientation === "landscape" ? "yatay" : "dikey"}${l.art ? " · tablo" : ""}</span></div>
+      ${n === live ? '<span class="pill-live">Aynada</span>' : (mode === "manual" ? '<button class="btn small" type="button" data-act="live">Aynada göster</button>' : "")}
+      <button class="btn small ghost" type="button" data-act="edit">Düzenle</button>
+      <button class="icon-btn" type="button" data-act="dup" title="Kopyala" aria-label="Kopyala"><i class="ti ti-copy"></i></button>
+      <button class="icon-btn" type="button" data-act="ren" title="Yeniden adlandır" aria-label="Yeniden adlandır"><i class="ti ti-pencil"></i></button>
+      <button class="icon-btn" type="button" data-act="del" title="Sil" aria-label="Sil"><i class="ti ti-trash"></i></button></div>`;
+  }).join("");
+  $("tmpl-list").querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => templateAction(b.dataset.act, b.closest(".tmpl").dataset.name)));
+}
+function remapRefs(oldName, newName) {
+  const s = S(), fb = newName || Object.keys(cfg.layouts)[0];
+  for (const d of Object.keys(cfg.weekPlan || {})) if (cfg.weekPlan[d] === oldName) cfg.weekPlan[d] = fb;
+  if (s.manualActiveLayout === oldName) s.manualActiveLayout = fb;
+  if (Array.isArray(s.timeRules)) s.timeRules = newName ? s.timeRules.map((r) => (r && r.layout === oldName ? { ...r, layout: newName } : r)) : s.timeRules.filter((r) => !r || r.layout !== oldName);
+}
+async function templateAction(act, name) {
+  if (act === "live") return setLive(name);
+  if (act === "edit") { cur = name; sel = null; show("layout"); renderLayoutView(); return; }
+  if (act === "dup") {
+    const n = await modal({ title: "Şablonu kopyala", input: name + " (kopya)", ok: "Kopyala" });
+    if (!n) return;
+    if (cfg.layouts[n]) return toast("Bu isimde şablon var", true);
+    cfg.layouts[n] = JSON.parse(JSON.stringify(cfg.layouts[name]));
+    await saveOrToast(`“${n}” oluşturuldu`);
+  } else if (act === "ren") {
+    const n = await modal({ title: "Yeniden adlandır", input: name, ok: "Kaydet" });
+    if (!n || n === name) return;
+    if (cfg.layouts[n]) return toast("Bu isimde şablon var", true);
+    cfg.layouts[n] = cfg.layouts[name];
+    delete cfg.layouts[name];
+    remapRefs(name, n);
+    if (cur === name) cur = n;
+    await saveOrToast("Adı değiştirildi");
+  } else if (act === "del") {
+    if (Object.keys(cfg.layouts).length <= 1) return toast("Son şablon silinemez", true);
+    if (!(await modal({ title: "Şablonu sil", msg: `“${name}” kalıcı olarak silinsin mi?`, ok: "Sil", danger: true }))) return;
+    delete cfg.layouts[name];
+    remapRefs(name, null);
+    if (cur === name) { cur = Object.keys(cfg.layouts)[0]; sel = null; }
+    await saveOrToast("Şablon silindi");
+  }
+  renderPlan();
+  renderLayoutView();
+}
+async function newTemplate() {
+  const n = await modal({ title: "Yeni şablon", msg: "Boş bir dikey ekran oluşturulur.", input: "Yeni ekran", ok: "Oluştur" });
+  if (!n) return;
+  if (cfg.layouts[n]) return toast("Bu isimde şablon var", true);
+  cfg.layouts[n] = { orientation: "portrait", bgColor: "#000000", widgets: {} };
+  await saveOrToast(`“${n}” oluşturuldu`);
+  cur = n; sel = null;
+  show("layout");
+  renderLayoutView();
+}
+
+/* ================= FOTOĞRAFLAR ================= */
+// Foto ayarları düzenlenen şablonun "photos" modülünde tutulur (modül kapalıyken de ayar saklanır)
+function photosCfg() {
+  const ws = widgets();
+  if (!ws.photos) ws.photos = { enabled: false, ...findSlot("photos"), cardEnabled: true, bgColor: "#000000", bgOpacity: 8, borderRadius: 28 };
+  return ws.photos;
+}
+async function loadPhotos() {
+  const pc = layout() && widgets().photos;
+  $("gphoto-url").value = (pc && pc.googlePhotosUrl) || "";
+  $("photo-urls").value = ((pc && pc.photoUrls) || []).join("\n");
+  $("photo-fit").value = pc && pc.fitMode === "cover" ? "cover" : "ambient";
+  try {
+    const g = $("gphoto-url").value.trim();
+    const d = await (await fetch("/api/photos" + (g ? "?googleUrl=" + encodeURIComponent(g) : ""))).json();
+    const local = d.local || [];
+    $("photo-count").textContent = local.length ? `${local.length} fotoğraf yüklü` : "Henüz fotoğraf yüklenmedi";
+    $("pgrid").innerHTML = local.map((src) => `<div class="pcard"><img src="/${encodeURI(src)}" alt="" loading="lazy"><button type="button" data-name="${esc(src.split("/").pop())}" aria-label="Sil"><i class="ti ti-x" style="font-size:14px"></i></button></div>`).join("");
+    $("pgrid").querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
+      if (!(await modal({ title: "Fotoğrafı sil", msg: "Bu fotoğraf aynadan kalıcı olarak silinsin mi?", ok: "Sil", danger: true }))) return;
+      const r = await api("/api/photos/delete?name=" + encodeURIComponent(b.dataset.name), { method: "POST" });
+      toast(r.ok ? "Fotoğraf silindi" : "Silinemedi", !r.ok);
+      loadPhotos();
+    }));
+    if (g) $("gphoto-status").textContent = (d.google || []).length ? `Albümden ${(d.google || []).length} fotoğraf bağlandı.` : "Albümde fotoğraf bulunamadı. Bağlantı herkese açık mı?";
+  } catch (e) {
+    $("photo-count").textContent = "Fotoğraflar alınamadı";
+  }
+}
+async function uploadPhotos(files) {
+  const list = [...files].filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f.name));
+  if (!list.length) return toast("Desteklenen görsel yok (jpg, png, webp, gif)", true);
+  let ok = 0, fail = 0;
+  for (const f of list) {
+    if (f.size > 20 * 1024 * 1024) { fail++; continue; }
+    try {
+      const r = await api("/api/photos/upload?name=" + encodeURIComponent(f.name), { method: "POST", body: f });
+      if (!r.ok) throw new Error();
+      ok++;
+    } catch (_) { fail++; }
+    $("progress").style.width = Math.round(((ok + fail) / list.length) * 100) + "%";
+  }
+  setTimeout(() => ($("progress").style.width = "0"), 600);
+  toast(`${ok} fotoğraf yüklendi` + (fail ? `, ${fail} tanesi yüklenemedi` : ""), !ok);
+  loadPhotos();
+}
+
+/* ================= AYARLAR ================= */
+function renderSettings() {
+  const s = S(), nm = s.nightMode || {}, sc = s.screen || {}, iv = s.intervals || {};
+  const b = s.brightness != null ? s.brightness : 100;
+  $("s-bright").value = b; $("s-bright-val").textContent = "%" + b; $("side-bright").value = b;
+  renderAway();
+  const pr = s.presence || {};
+  $("s-pres").checked = !!pr.enabled;
+  $("s-pres-ip").value = pr.ip || ""; $("s-pres-min").value = pr.graceMin || 10;
+  $("s-pres-opts").style.display = pr.enabled ? "" : "none";
+  $("s-sched").checked = !!sc.scheduleEnabled;
+  $("s-off").value = sc.turnOffTime || "00:30"; $("s-on").value = sc.turnOnTime || "07:00";
+  $("s-sched-times").style.display = sc.scheduleEnabled ? "" : "none";
+  $("s-night").checked = !!nm.enabled;
+  $("s-night-start").value = nm.start || "22:00"; $("s-night-end").value = nm.end || "07:00";
+  const nb = nm.brightness != null ? nm.brightness : 30;
+  $("s-night-bright").value = nb; $("s-night-bright-val").textContent = "%" + nb;
+  $("s-night-times").style.display = $("s-night-bright-row").style.display = nm.enabled ? "" : "none";
+  $("s-burn").checked = !!s.burnIn;
+  $("s-cards").checked = !s.noCards;
+  $("s-mono").checked = !!s.mono;
+  $("s-refined").checked = !!s.refined;
+  $("s-lang").value = s.language || "tr";
+  $("s-time").value = s.timeFormat === "12h" ? "12h" : "24h";
+  $("s-unit").value = s.weatherUnit || "celsius";
+  $("i-weather").value = Math.round((iv.weather || 30 * 60000) / 60000);
+  $("i-news").value = Math.round((iv.news || 15 * 60000) / 60000);
+  $("i-finance").value = Math.round((iv.finance || 5 * 60000) / 60000);
+  try { applyTheme(localStorage.getItem("admin-theme") || document.body.dataset.theme || "mirror"); } catch (_) {}
+}
+/* Tablo galerisi: tüm eserleri gösterir, tıklanan tablo sabitlenir (settings.art.pinned = eser indeksi) */
+let artList = null, artListLoading = false;
+const artLayoutName = () => Object.keys(cfg.layouts).find((n) => cfg.layouts[n] && cfg.layouts[n].art);
+// Daha önce elle açılmış "Tablo…" adlı şablon varsa yenisini açmak yerine onu tablo düzeni olarak benimser
+const artLayoutGuess = () => Object.keys(cfg.layouts).find((n) => /^tablo/i.test(n) && !cfg.layouts[n].art);
+const mirrorLayoutNames = () => Object.keys(cfg.layouts).filter((n) => !cfg.layouts[n].art);
+let lastMirrorCur = null; // ayna sekmesine dönünce son düzenlenen ayna şablonu
+// Ana sayfa sekmeleri: "Ayna düzeni" / "Tablo düzeni". Hangi sekmede olunduğu düzenlenen şablondan (cur.art) türetilir.
+async function selectLayoutTab(tab) {
+  if (tab === "art") {
+    if (layout() && layout().art) return;
+    let name = artLayoutName();
+    if (!name && artLayoutGuess()) {
+      // Daha önce elle açılmış "Tablo…" şablonu varsa yenisini açmak yerine onu tablo düzeni yapar
+      name = artLayoutGuess();
+      cfg.layouts[name].art = true;
+      await saveOrToast(`“${name}” tablo düzeni olarak ayarlandı`);
+      renderPlan();
+    }
+    if (!name) {
+      name = "Tablo Düzeni";
+      for (let i = 2; cfg.layouts[name]; i++) name = "Tablo Düzeni " + i;
+      const base = cfg.layouts[liveLayoutName()];
+      // Boş başlar: modülleri kullanıcı ekler. Yönü ayna düzeniyle aynı; ayna düzenine dokunulmaz.
+      cfg.layouts[name] = { orientation: (base && base.orientation) || "portrait", bgColor: "#000000", art: true, widgets: {} };
+      await saveOrToast(`“${name}” oluşturuldu`);
+      renderPlan();
+    }
+    cur = name;
+  } else {
+    if (layout() && !layout().art) return;
+    const names = mirrorLayoutNames();
+    if (!names.length) return toast("Ayna düzeni yok", true);
+    const live = liveLayoutName();
+    cur = lastMirrorCur && names.includes(lastMirrorCur) ? lastMirrorCur : names.includes(live) ? live : names[0];
+  }
+  sel = null;
+  renderLayoutView();
+}
+// Tablo düzeni ayarları (sağ çekmecede, hiçbir modül seçili değilken)
+function setArt(patch, msg) {
+  const st = S(); st.art = { ...(st.art || {}) };
+  // Eski sürümden kalan sayısal sabitlemeyi (sıra numarası) ilk değişiklikte kimliğe çevir
+  if (typeof st.art.pinned === "number") { const id = LEGACY_ART_IDS[st.art.pinned]; if (id) st.art.pinned = id; else delete st.art.pinned; }
+  for (const [k, v] of Object.entries(patch)) { if (v == null) delete st.art[k]; else st.art[k] = v; }
+  renderDrawer(); pushPreview(); saveSettingsSoon(msg);
+}
+// Eski sürümde sabitleme sıra numarasıyla tutuluyordu; eski sıra → yeni kimlik (yatay olup kaldırılanlar boş). mirror-dashboard.html'deki liste ile aynı.
+const LEGACY_ART_IDS = ["", "mona-lisa", "", "pearl-earring", "", "", "the-scream", "", "", "tortoise-trainer", "", "", "", "", "", "wanderer", "american-gothic", "munch-madonna", "woman-parasol", "dr-gachet", "two-musician-girls", "public-scribe", "naile-hanim", "reciting-quran", "van-gogh-self-portrait", "sunflowers", "rembrandt-self-portrait", "blue-boy", "girl-reading-letter", "art-of-painting", "mussorgsky", "la-source", "valpincon-bather", "bouguereau-venus", "blonde-bather", "three-graces", "venus-mirror", "pygmalion"];
+const artPinOf = (a) => (typeof a.pinned === "number" ? (LEGACY_ART_IDS[a.pinned] || null) : (typeof a.pinned === "string" && a.pinned ? a.pinned : null));
+/* Liquid Glass ayarları (settings.art.glassOpts; yüzde, 100 = varsayılan). Aynadaki WebGL camında geçerlidir. */
+const GLASS_KEYS = [
+  ["bend", "Kırılma", 0, 300, "Kenarda içeriğin ne kadar bükülüp sıkıştığı"],
+  ["frost", "Buzlanma", 0, 300, "İç kısmın bulanıklığı"],
+  ["tint", "Koyuluk", 0, 250, "Camın içinin koyuluğu"],
+  ["rim", "Kenar ışığı", 0, 300, "Kenardaki parlak çerçeve"],
+  ["disp", "Renk ayrışması", 0, 400, "Kenarda renklerin hafifçe ayrışması"],
+  ["zoom", "İç büyütme", 0, 400, "Merceğin iç kısmı büyütmesi"],
+  ["bezel", "Kenar genişliği", 20, 300, "Kırılan kenar şeridinin genişliği"],
+];
+const GLASS_PRESETS = {
+  clear: { label: "Berrak", v: { bend: 90, frost: 25, tint: 10, rim: 120, disp: 60, zoom: 100, bezel: 100 } },
+  balanced: { label: "Dengeli", v: { bend: 100, frost: 100, tint: 100, rim: 100, disp: 100, zoom: 100, bezel: 100 } },
+  smoked: { label: "Dumanlı", v: { bend: 90, frost: 160, tint: 170, rim: 90, disp: 80, zoom: 60, bezel: 110 } },
+  strong: { label: "Güçlü", v: { bend: 190, frost: 70, tint: 60, rim: 130, disp: 200, zoom: 160, bezel: 140 } },
+};
+const glassVal = (o, k) => (o && o[k] != null && isFinite(Number(o[k])) ? Number(o[k]) : 100);
+function glassPanelHtml(a) {
+  const o = a.glassOpts || {};
+  const activePreset = Object.entries(GLASS_PRESETS).find(([, p]) => GLASS_KEYS.every(([k]) => glassVal(o, k) === p.v[k]));
+  const presets = Object.entries(GLASS_PRESETS).map(([id, p]) => `<button type="button" data-p="${id}" class="${activePreset && activePreset[0] === id ? "on" : ""}">${p.label}</button>`).join("");
+  const rows = GLASS_KEYS.map(([k, label, lo, hi, tip]) =>
+    `<div class="fr" title="${tip}"><span>${label}</span><input type="range" id="ap-g-${k}" data-k="${k}" min="${lo}" max="${hi}" step="5" value="${glassVal(o, k)}" style="width:120px"><span class="val" id="ap-gv-${k}">%${glassVal(o, k)}</span></div>`).join("");
+  const rad = Number(o.radius) || 0;
+  return `<div class="fr"><span>Hazır ayar</span><div class="seg" id="ap-gpreset" style="width:224px">${presets}</div></div>
+      ${rows}
+      <div class="fr" title="0 = modülün kendi köşe yuvarlaklığı"><span>Köşe</span><input type="range" id="ap-g-radius" min="0" max="60" step="2" value="${rad}" style="width:120px"><span class="val" id="ap-gv-radius">${rad ? rad + "px" : "otomatik"}</span></div>
+      <div class="fr"><span></span><button class="btn small" id="ap-greset" type="button">Varsayılana dön</button></div>`;
+}
+function setGlassOpt(patch, msg, rerender) {
+  const st = S(); st.art = { ...(st.art || {}) };
+  const o = { ...(st.art.glassOpts || {}), ...patch };
+  for (const k of Object.keys(o)) if (o[k] == null) delete o[k];
+  if (Object.keys(o).length) st.art.glassOpts = o; else delete st.art.glassOpts;
+  if (rerender) renderDrawer();
+  pushPreview(); saveSettingsSoon(msg);
+}
+// Sevdiklerim: kullanıcı kalple seçince settings.art.favs (kimlik listesi) tutulur; yoksa eserlerin yerleşik fav işareti geçerlidir.
+const artFavSet = () => { const f = (S().art || {}).favs; return Array.isArray(f) ? new Set(f) : new Set((artList || []).filter((x) => x.fav).map((x) => x.id)); };
+const artHidden = () => { const h = (S().art || {}).hidden; return Array.isArray(h) ? h : []; };
+function artPanel() {
+  const a = S().art || {}, src = a.source || "artwork", pinned = !!artPinOf(a);
+  const opt = (v, label, curVal) => `<option value="${v}" ${v === curVal ? "selected" : ""}>${label}</option>`;
+  return `
+    <div class="sec"><h3>Tablo</h3>
+      <div class="fr"><span>Kaynak</span><select id="ap-src" style="width:150px">${opt("artwork", "Ünlü tablolar", src)}${opt("photos", "Kendi fotoğraflarım", src)}${opt("gradient", "Sadece renk", src)}</select></div>
+      ${src === "artwork" ? `<div class="fr"><span>Seçim</span><select id="ap-pool" style="width:150px">${opt("all", "Hepsi", a.pool === "fav" ? "fav" : "all")}${opt("fav", "Sevdiklerim ★", a.pool === "fav" ? "fav" : "all")}</select></div>` : ""}
+      ${src !== "gradient" && !(src === "artwork" && pinned) ? `<div class="fr"><span>Değişim (dk)</span><input type="number" id="ap-rot" min="1" max="1440" step="1" value="${a.rotateMin || 30}" style="width:80px"></div>
+      <div class="fr"><span>Karışık sırayla</span><span class="switch"><input type="checkbox" id="ap-shuffle" ${a.shuffle !== false ? "checked" : ""}><span></span></span></div>` : ""}
+      <div class="fr"><span>Liquid Glass</span><span class="switch"><input type="checkbox" id="ap-glass" ${a.glass !== false ? "checked" : ""}><span></span></span></div>
+      ${a.glass !== false ? glassPanelHtml(a) : ""}
+      <div class="fr"><span>Etiket</span><span class="switch"><input type="checkbox" id="ap-cap" ${a.caption !== false ? "checked" : ""}><span></span></span></div>
+      <div class="fr"><span>İlginç bilgi</span><span class="switch"><input type="checkbox" id="ap-fact" ${a.fact !== false ? "checked" : ""} ${a.caption === false ? "disabled" : ""}><span></span></span></div>
+      <span class="hint">Karışık sırayla: tablolar her turda farklı sırada gelir, tur bitmeden aynısı tekrar etmez. Liquid Glass: kartlar gerçek cam mercek gibi olur, kenarlarında içerik bükülür ve ışık parlar (yalnızca tablo düzeninde). Cam ayarları, ekran kartı destekliyorsa aynadaki WebGL camında geçerlidir. Etiket: altta tablonun adı ve ressam. İlginç bilgi: tablo hakkında kısa bir not (yalnızca ünlü tablolarda). Modüllerle çakışırsa kapat.${src === "artwork" ? " “Sevdiklerim”: ★ işaretli klasik çıplak figür tabloları. Beğenmediğin tabloyu galeride × ile kaldırabilirsin, geri alınabilir." : ""}</span>
+    </div>
+    ${src === "artwork" ? `<div class="sec"><h3>Tablo galerisi</h3>
+      <div class="fr"><span id="ap-pin-sub"></span><button class="btn small" id="ap-unpin" type="button" style="display:none">Döngüye dön</button></div>
+      <div class="art-grid" id="art-grid" aria-label="Tablo galerisi"></div>
+      <details class="art-removed" id="art-removed" style="display:none"><summary id="art-removed-sum"></summary><div class="art-grid" id="art-removed-grid"></div><button class="undo" id="ap-restore-all" type="button">Hepsini geri al</button></details>
+    </div>` : ""}`;
+}
+function bindArtPanel() {
+  $("ap-src").addEventListener("change", (e) => setArt({ source: e.target.value }));
+  const pool = $("ap-pool"); if (pool) pool.addEventListener("change", (e) => setArt({ pool: e.target.value === "fav" ? "fav" : null }, e.target.value === "fav" ? "Yalnızca sevdiklerim" : "Tüm tablolar"));
+  const rot = $("ap-rot"); if (rot) rot.addEventListener("change", (e) => setArt({ rotateMin: Math.max(1, Math.min(1440, +e.target.value || 30)) }));
+  const shf = $("ap-shuffle"); if (shf) shf.addEventListener("change", (e) => setArt({ shuffle: e.target.checked }, e.target.checked ? "Tablolar karışık sırayla" : "Tablolar sırayla"));
+  $("ap-glass").addEventListener("change", (e) => setArt({ glass: e.target.checked }, e.target.checked ? "Liquid Glass açık" : "Liquid Glass kapalı"));
+  // Liquid Glass ayarları: kaydırıcılar canlı önizlemeyi günceller (çekmece yeniden çizilmez, sürükleme kesilmez)
+  document.querySelectorAll("#ap-gpreset button").forEach((b) => b.addEventListener("click", () => {
+    const p = GLASS_PRESETS[b.dataset.p]; if (!p) return;
+    setGlassOpt({ ...p.v }, "Cam ayarı: " + p.label, true);
+  }));
+  document.querySelectorAll('input[id^="ap-g-"]').forEach((el) => el.addEventListener("input", () => {
+    const k = el.id.slice(5), v = +el.value;
+    if (k === "radius") { $("ap-gv-radius").textContent = v ? v + "px" : "otomatik"; setGlassOpt({ radius: v || null }, undefined, false); return; }
+    $("ap-gv-" + k).textContent = "%" + v;
+    setGlassOpt({ [k]: v }, undefined, false);
+  }));
+  const gr = $("ap-greset"); if (gr) gr.addEventListener("click", () => setArt({ glassOpts: null }, "Cam ayarları varsayılana döndü"));
+  $("ap-cap").addEventListener("change", (e) => setArt({ caption: e.target.checked }, e.target.checked ? "Tablo etiketi açık" : "Tablo etiketi kapalı"));
+  $("ap-fact").addEventListener("change", (e) => setArt({ fact: e.target.checked }, e.target.checked ? "İlginç bilgi açık" : "İlginç bilgi kapalı"));
+  const un = $("ap-unpin"); if (un) un.addEventListener("click", () => setArt({ pinned: null }, "Tablolar döngüde"));
+  renderArtGallery();
+}
+function renderArtGallery() {
+  const grid = $("art-grid"); if (!grid) return;
+  const art = S().art || {};
+  const pinned = artPinOf(art);
+  if (!artList) {
+    if (artListLoading) return;
+    artListLoading = true;
+    fetch("/api/artwork/list").then(r => r.json()).then(l => { artList = Array.isArray(l) ? l : []; }).catch(() => { artList = []; })
+      .finally(() => { artListLoading = false; renderArtGallery(); });
+    return;
+  }
+  const hidden = artHidden(), hiddenSet = new Set(hidden), favSet = artFavSet();
+  const short = (t) => t.replace(/\s*\(.*\)$/, "");
+  const capOf = (a) => {
+    const cap = document.createElement("div"); cap.className = "cap";
+    const t = document.createElement("b"); t.textContent = short(a.title);
+    cap.append(t, [a.artist, a.year].filter(Boolean).join(", "));
+    return cap;
+  };
+  const imgOf = (a) => { const img = document.createElement("img"); img.loading = "lazy"; img.decoding = "async"; img.alt = a.title; img.src = a.thumbUrl || a.imageUrl; return img; };
+  grid.textContent = "";
+  for (const a of artList) {
+    if (hiddenSet.has(a.id)) continue;
+    const on = pinned === a.id;
+    const card = document.createElement("div"); card.className = "art-card" + (on ? " on" : "");
+    const pick = document.createElement("button"); pick.type = "button"; pick.className = "pick"; pick.setAttribute("aria-pressed", on ? "true" : "false");
+    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = on ? "Sabit" : favSet.has(a.id) ? "★" : ""; if (!tag.textContent) tag.style.display = "none";
+    pick.append(imgOf(a), tag, capOf(a));
+    pick.addEventListener("click", () => setArt({ pinned: a.id }, "Sabitlendi: " + short(a.title)));
+    // Kaldır (×): tabloyu rotasyondan çıkarır. Karar kullanıcıya aittir; "Kaldırılanlar"dan geri alınabilir.
+    const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "×";
+    rm.title = "Rotasyondan kaldır"; rm.setAttribute("aria-label", "Kaldır: " + short(a.title));
+    rm.addEventListener("click", () => {
+      const patch = { hidden: [...hidden, a.id] };
+      if (pinned === a.id) patch.pinned = null;
+      setArt(patch, "Kaldırıldı: " + short(a.title) + " (geri alınabilir)");
+    });
+    const isFav = favSet.has(a.id);
+    const fv = document.createElement("button"); fv.type = "button"; fv.className = "fv" + (isFav ? " on" : ""); fv.textContent = isFav ? "♥" : "♡";
+    fv.title = isFav ? "Sevdiklerimden çıkar" : "Sevdiklerime ekle"; fv.setAttribute("aria-pressed", isFav ? "true" : "false"); fv.setAttribute("aria-label", (isFav ? "Sevdiklerimden çıkar: " : "Sevdiklerime ekle: ") + short(a.title));
+    fv.addEventListener("click", () => {
+      const next = new Set(favSet); if (isFav) next.delete(a.id); else next.add(a.id);
+      setArt({ favs: [...next] }, (isFav ? "Sevdiklerimden çıkarıldı: " : "Sevdiklerime eklendi: ") + short(a.title));
+    });
+    card.append(pick, fv, rm);
+    grid.append(card);
+  }
+  // Kaldırılanlar: soluk küçük resimler + "Geri al"
+  const removed = artList.filter((a) => hiddenSet.has(a.id));
+  const box = $("art-removed");
+  box.style.display = removed.length ? "" : "none";
+  box.open = artRemovedOpen;
+  box.ontoggle = () => { artRemovedOpen = box.open; };
+  $("art-removed-sum").textContent = `Kaldırılanlar (${removed.length})`;
+  const rg = $("art-removed-grid"); rg.textContent = "";
+  for (const a of removed) {
+    const card = document.createElement("div"); card.className = "art-card";
+    const undo = document.createElement("button"); undo.type = "button"; undo.className = "undo"; undo.textContent = "Geri al";
+    undo.addEventListener("click", () => { const rest = hidden.filter((id) => id !== a.id); setArt({ hidden: rest.length ? rest : null }, "Geri alındı: " + short(a.title)); });
+    card.append(imgOf(a), capOf(a), undo);
+    rg.append(card);
+  }
+  $("ap-restore-all").style.display = removed.length > 1 ? "" : "none";
+  $("ap-restore-all").onclick = () => setArt({ hidden: null }, "Tüm tablolar geri alındı");
+  const pin = pinned ? artList.find((a) => a.id === pinned) : null;
+  $("ap-pin-sub").textContent = pin ? short(pin.title) + " sabit" : "Döngüde: tablolar sırayla değişir";
+  $("ap-unpin").style.display = pin ? "" : "none";
+}
+let artRemovedOpen = false;
+function bindSettings() {
+  const s = () => S();
+  const setBright = (v) => { s().brightness = v; $("s-bright").value = v; $("s-bright-val").textContent = "%" + v; $("side-bright").value = v; pushPreview(); saveSettingsSoon("Parlaklık %" + v); };
+  $("s-bright").addEventListener("input", (e) => setBright(+e.target.value));
+  $("side-bright").addEventListener("input", (e) => setBright(+e.target.value));
+  $("s-away").addEventListener("change", (e) => setAway(e.target.checked));
+  const savePres = () => { s().presence = { enabled: $("s-pres").checked, ip: $("s-pres-ip").value.trim(), graceMin: Math.max(1, Math.min(120, parseInt($("s-pres-min").value, 10) || 10)) }; $("s-pres-opts").style.display = $("s-pres").checked ? "" : "none"; saveSettingsSoon(); };
+  for (const id of ["s-pres", "s-pres-ip", "s-pres-min"]) $(id).addEventListener("change", savePres);
+  $("side-away").addEventListener("click", () => setAway(!s().away));
+  $("away-fab").addEventListener("click", () => setAway(!s().away));
+  $("s-sched").addEventListener("change", (e) => { s().screen = { ...(s().screen || {}), scheduleEnabled: e.target.checked, turnOffTime: $("s-off").value, turnOnTime: $("s-on").value }; renderSettings(); saveSettingsSoon(); });
+  for (const [id, key] of [["s-off", "turnOffTime"], ["s-on", "turnOnTime"]]) $(id).addEventListener("change", (e) => { s().screen = { ...(s().screen || {}), [key]: e.target.value }; saveSettingsSoon(); });
+  $("s-night").addEventListener("change", (e) => { s().nightMode = { start: "22:00", end: "07:00", brightness: 30, ...(s().nightMode || {}), enabled: e.target.checked }; renderSettings(); saveSettingsSoon(); });
+  for (const [id, key] of [["s-night-start", "start"], ["s-night-end", "end"]]) $(id).addEventListener("change", (e) => { s().nightMode = { ...(s().nightMode || {}), [key]: e.target.value }; saveSettingsSoon(); });
+  $("s-night-bright").addEventListener("input", (e) => { s().nightMode = { ...(s().nightMode || {}), brightness: +e.target.value }; $("s-night-bright-val").textContent = "%" + e.target.value; saveSettingsSoon(); });
+  $("s-burn").addEventListener("change", (e) => { s().burnIn = e.target.checked; saveSettingsSoon(); });
+  $("s-cards").addEventListener("change", (e) => { s().noCards = !e.target.checked; pushPreview(); saveSettingsSoon(e.target.checked ? "Kart çerçeveleri açık" : "Kart çerçeveleri kapalı"); });
+  $("s-mono").addEventListener("change", (e) => { s().mono = e.target.checked; pushPreview(); saveSettingsSoon(e.target.checked ? "Renksiz mod açık" : "Renkler geri geldi"); });
+  $("s-refined").addEventListener("change", (e) => { s().refined = e.target.checked; pushPreview(); saveSettingsSoon(e.target.checked ? "Zarif görünüm açık" : "Zarif görünüm kapalı"); });
+  $("s-lang").addEventListener("change", (e) => { s().language = e.target.value; pushPreview(); saveSettingsSoon(); });
+  $("s-time").addEventListener("change", (e) => { s().timeFormat = e.target.value; pushPreview(); saveSettingsSoon(); });
+  $("s-unit").addEventListener("change", (e) => { s().weatherUnit = e.target.value; pushPreview(); saveSettingsSoon(); });
+  for (const k of ["weather", "news", "finance"]) $("i-" + k).addEventListener("change", (e) => {
+    const v = parseInt(e.target.value, 10);
+    if (!(v > 0)) return;
+    s().intervals = { ...(s().intervals || {}), [k]: v * 60000 };
+    saveSettingsSoon("Güncelleme sıklığı kaydedildi");
+  });
+  $("reload-btn").addEventListener("click", async () => {
+    const r = await api("/api/system/reload", { method: "POST" });
+    toast(r.ok ? "Ayna yenileniyor" : "Yenileme komutu gönderilemedi", !r.ok);
+  });
+  $("deploy-btn").addEventListener("click", async () => {
+    const b = $("deploy-btn");
+    b.disabled = true;
+    try {
+      if (dirty) await save();
+      const r = await api("/api/system/deploy", { method: "POST" });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "bilinmeyen hata");
+      toast("Aynaya gönderildi");
+    } catch (e) { toast("Gönderilemedi: " + e.message, true); }
+    b.disabled = false;
+  });
+  $("logout-btn").addEventListener("click", () => { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); toast("Çıkış yapıldı"); });
+  $("screen-toggle").addEventListener("change", (e) => setScreen(e.target.checked));
+  const themeSeg = $("theme-seg");
+  if (themeSeg) themeSeg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+}
+
+/* Ev dışındayım modu (kenar çubuğu butonu + ayarlar anahtarı) */
+function renderAway() {
+  const on = !!S().away;
+  $("s-away").checked = on;
+  $("side-away").style.color = on ? "var(--accent, #7dd3fc)" : "";
+  $("side-away-ico").className = "ti " + (on ? "ti-home-off" : "ti-home");
+  $("side-away-label").textContent = on ? "Ev dışındayım (açık)" : "Ev dışındayım";
+  $("away-fab").classList.toggle("on", on);
+  $("away-fab-ico").className = "ti " + (on ? "ti-home-off" : "ti-home");
+  $("away-fab-label").textContent = on ? "Ev dışı: açık" : "Ev dışındayım";
+}
+function setAway(on) {
+  S().away = !!on;
+  renderAway();
+  saveSettingsSoon();
+  toast(on ? "Ev dışı modu açık — ekran kapanıyor" : "Eve hoş geldin — ekran açılıyor");
+  setTimeout(fetchScreen, 1500);
+}
+
+/* Ekran durumu (sol alt + ayarlar) */
+let screenOn = null;
+function renderScreen(active, offline) {
+  screenOn = offline ? null : active;
+  $("side-dot").className = "dot " + (offline ? "" : active ? "ok" : "off");
+  $("side-screen-label").textContent = offline ? "Ayna bağlantısı yok" : active ? "Ekran açık" : "Ekran kapalı";
+  $("screen-toggle").checked = !!active;
+  $("screen-sub").textContent = offline ? "Ayna sunucusuna ulaşılamıyor" : active ? "Ayna şu an görüntü veriyor" : "Ekran uyku modunda";
+}
+async function fetchScreen() {
+  try { const d = await (await fetch("/api/system/screen")).json(); renderScreen(!!d.active, false); }
+  catch (_) { renderScreen(false, true); }
+}
+async function setScreen(active) {
+  try {
+    const r = await api("/api/system/screen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active }) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || "değiştirilemedi");
+    renderScreen(active, false);
+    toast(active ? "Ekran açıldı" : "Ekran kapatıldı");
+  } catch (e) { toast("Ekran: " + e.message, true); fetchScreen(); }
+}
+async function fetchHealth() {
+  try {
+    const d = await (await fetch("/api/system")).json();
+    $("m-cpu").textContent = d.cpu != null ? `%${d.cpu}` : "—";
+    $("m-temp").textContent = d.temp != null ? `${d.temp}°C` : "—";
+    $("m-ram").textContent = d.ram != null ? `%${d.ram}` : "—";
+    $("m-up").textContent = d.uptimeStr || "—";
+    const dh = d.diskHealth;
+    $("m-disk").textContent = dh ? dh.label : "Scrutiny yok";
+    $("m-disk").style.color = dh && dh.status === "fail" ? "var(--danger, #f87171)" : dh && dh.status === "warn" ? "#fbbf24" : "";
+    if (dh && dh.devices) $("m-disk").title = dh.devices.map((x) => `${x.name} ${x.model}${x.tempC != null ? " · " + x.tempC + "°C" : ""}${x.powerOnHours != null ? " · " + x.powerOnHours + " saat" : ""}`).join("\n");
+  } catch (_) {}
+  try {
+    const h = await (await fetch("/api/health")).json();
+    const age = h.heartbeatAgeSec;
+    $("m-page").textContent = age == null ? "sinyal yok" : age < 180 ? "canlı" : `${Math.round(age / 60)} dk sessiz`;
+    $("m-page").style.color = age != null && age < 180 ? "" : "#fbbf24";
+    $("m-page").title = h.page ? `Sayfa ${Math.round(h.page.uptimeSec / 60)} dk açık · JS hata ${h.page.jsErrors}` +
+      (h.gemini && h.gemini.cooldownMin ? `\nGemini beklemede (${h.gemini.cooldownMin} dk)` : "") : "";
+  } catch (_) {}
+}
+
+/* Ayar geçmişi: sunucu her kayıttan önceki config'i saklar; buradan geri yüklenir */
+async function renderHistory() {
+  const card = $("hist-card");
+  if (!card) return;
+  let items = [];
+  try { items = (await (await fetch("/api/config/history", { cache: "no-store" })).json()).items || []; } catch (_) {}
+  if (!items.length) { card.innerHTML = '<div class="row"><div class="lbl">Henüz kayıt yok<span class="sub">İlk kaydetmeden sonra burada görünür</span></div></div>'; return; }
+  const fmt = (iso) => new Date(iso).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  card.innerHTML = items.slice(0, 10).map((it) =>
+    `<div class="row"><div class="lbl">${esc(fmt(it.at))}<span class="sub">${Math.round(it.size / 1024)} KB</span></div>` +
+    `<button class="btn small" type="button" data-restore="${esc(it.id)}"><i class="ti ti-history"></i>Geri yükle</button></div>`).join("");
+  card.querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", async () => {
+    if (dirty && !(await modal({ title: "Kaydedilmemiş değişiklikler", msg: "Paneldeki kaydedilmemiş değişiklikler kaybolacak. Devam edilsin mi?", ok: "Geri yükle", danger: true }))) return;
+    b.disabled = true;
+    try {
+      const r = await api("/api/config/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.restore }) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || "Sunucu hatası");
+      setDirty(false);
+      $("sync-reload").click(); // paneli sunucudaki yeni hâlle yenile
+      toast("Ayarlar geri yüklendi");
+      renderHistory();
+    } catch (e) { toast("Geri yüklenemedi: " + e.message, true); b.disabled = false; }
+  }));
+}
+
+/* Hızlı not: aynada gösterilen şablondaki "Hızlı not" modülüne yazar ve hemen kaydeder */
+function openNote() {
+  const q = widgets().quicknotes;
+  $("note-input").value = (q && q.enabled !== false && q.noteText) || "";
+  $("note-modal").classList.add("open");
+  setTimeout(() => $("note-input").focus(), 40);
+}
+async function sendNote() {
+  const text = $("note-input").value.trim();
+  if (!text) return toast("Önce bir not yazın", true);
+  const ws = widgets();
+  if (!ws.quicknotes || ws.quicknotes.enabled === false) setEnabled("quicknotes", true);
+  ws.quicknotes.noteText = text;
+  ws.quicknotes.enabled = true;
+  pushPreview();
+  renderOverlay();
+  renderDrawer();
+  $("note-modal").classList.remove("open");
+  await saveOrToast("Not aynaya gönderildi");
+}
+async function clearNote() {
+  const ws = widgets();
+  let found = false;
+  for (const k of Object.keys(ws)) if (baseOf(k) === "quicknotes" && ws[k] && ws[k].enabled !== false) { ws[k].noteText = ""; ws[k].enabled = false; found = true; }
+  $("note-input").value = "";
+  $("note-modal").classList.remove("open");
+  if (!found) return toast("Aynada not yok");
+  if (sel && baseOf(sel) === "quicknotes") sel = null;
+  pushPreview();
+  renderOverlay();
+  renderDrawer();
+  await saveOrToast("Not kaldırıldı");
+}
+
+/* ================= GEZİNME ================= */
+const VIEWS = ["layout", "plan", "photos", "settings"];
+function show(v) {
+  if (!VIEWS.includes(v)) v = "layout";
+  document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
+  document.querySelectorAll(".nav").forEach((el) => el.classList.toggle("on", el.dataset.view === v));
+  try { localStorage.setItem("admin-view", v); } catch (_) {}
+  if (v !== "layout") $("drawer").classList.remove("open");
+  if (!cfg) return;
+  if (v === "layout") setTimeout(fitFrame, 0);
+  if (v === "plan") renderPlan();
+  if (v === "photos") loadPhotos();
+  if (v === "settings") { renderSettings(); fetchHealth(); renderHistory(); }
+}
+
+/* ================= SSE (başka istemciden kaydet) ================= */
+function watchConfigEvents() {
+  try {
+    const es = new EventSource("/api/events");
+    es.addEventListener("config", async () => {
+      if (Date.now() < ignoreConfigUntil) return;
+      if (dirty) {
+        $("sync-banner").classList.add("show");
+        $("sync-banner-txt").textContent = "Ayna başka yerden güncellendi — kaydedilmemiş değişiklikleriniz var";
+        return;
+      }
+      try {
+        cfg = migrateConfig(await (await fetch("/api/config", { cache: "no-store" })).json());
+        if (!cfg.layouts[cur]) cur = liveLayoutName();
+        renderLayoutView();
+        renderSettings();
+        renderPlan();
+        toast("Ayna güncellendi");
+      } catch (_) {}
+    });
+    es.onerror = () => {};
+  } catch (_) {}
+}
+
+/* ================= BAŞLAT ================= */
+async function init() {
+  try { applyTheme(localStorage.getItem("admin-theme") || "mirror"); } catch (_) { applyTheme("mirror"); }
+  document.querySelectorAll(".nav").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+  $("layout-select").addEventListener("change", (e) => { cur = e.target.value; sel = null; renderLayoutView(); });
+  $("lt-seg").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => selectLayoutTab(b.dataset.t)));
+  $("save-btn").addEventListener("click", async () => {
+    ignoreConfigUntil = Date.now() + 2500;
+    await saveOrToast("Kaydedildi");
+  });
+  $("undo-btn").addEventListener("click", undo);
+  $("undo-btn").disabled = true;
+  $("add-btn").addEventListener("click", openGallery);
+  $("gallery-close").addEventListener("click", () => $("gallery").classList.remove("open"));
+  $("gallery-search").addEventListener("input", renderGallery);
+  $("drawer-close").addEventListener("click", () => select(null));
+  $("sync-reload").addEventListener("click", async () => {
+    $("sync-banner").classList.remove("show");
+    try {
+      cfg = migrateConfig(await (await fetch("/api/config", { cache: "no-store" })).json());
+      setDirty(false);
+      if (!cfg.layouts[cur]) cur = liveLayoutName();
+      renderLayoutView();
+      renderSettings();
+      renderPlan();
+      toast("Panel yenilendi");
+    } catch (e) { toast("Yenilenemedi", true); }
+  });
+  $("tmpl-new").addEventListener("click", newTemplate);
+  $("mode-seg").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    S().activeLayoutMode = b.dataset.mode;
+    if (b.dataset.mode === "manual" && !cfg.layouts[S().manualActiveLayout]) S().manualActiveLayout = cur;
+    renderPlan();
+    updateLiveBadge();
+    if (b.dataset.mode === "daynight") dayNightDefaults();
+    saveSettingsSoon(b.dataset.mode === "weekly" ? "Haftalık plan açık" : b.dataset.mode === "daynight" ? "Gündüz/akşam modu açık" : "Sabit şablon açık");
+  }));
+  $("side-screen").addEventListener("click", () => { if (screenOn !== null) setScreen(!screenOn); });
+  $("side-note").addEventListener("click", openNote);
+  $("top-note").addEventListener("click", openNote);
+  $("note-close").addEventListener("click", () => $("note-modal").classList.remove("open"));
+  $("note-send").addEventListener("click", sendNote);
+  $("note-clear").addEventListener("click", clearNote);
+  const drop = $("drop");
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); uploadPhotos(e.dataTransfer.files); });
+  $("photo-input").addEventListener("change", (e) => { uploadPhotos(e.target.files); e.target.value = ""; });
+  $("gphoto-url").addEventListener("change", (e) => { photosCfg().googlePhotosUrl = e.target.value.trim(); setDirty(true); pushPreview(); loadPhotos(); });
+  $("photo-urls").addEventListener("change", (e) => { photosCfg().photoUrls = e.target.value.split("\n").map((x) => x.trim()).filter(Boolean); setDirty(true); pushPreview(); });
+  $("photo-fit").addEventListener("change", (e) => { photosCfg().fitMode = e.target.value; setDirty(true); pushPreview(); });
+  if (!["localhost", "127.0.0.1"].includes(location.hostname)) $("deploy-row").style.display = "none";
+  bindSettings();
+  setupOverlay();
+  addEventListener("resize", fitFrame);
+  if (window.ResizeObserver) new ResizeObserver(fitFrame).observe($("canvas"));
+  $("edit-frame").addEventListener("load", () => { pushPreview(); fitFrame(); });
+  addEventListener("keydown", (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveOrToast("Kaydedildi"); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); undo(); }
+    if (e.key === "Escape") {
+      const open = [$("gallery"), $("note-modal")].filter((m) => m.classList.contains("open"));
+      if (open.length) open.forEach((m) => m.classList.remove("open"));
+      else if (!$("modal").classList.contains("open")) select(null);
+    }
+  });
+
+  let start = "layout";
+  try { start = new URLSearchParams(location.search).get("view") || localStorage.getItem("admin-view") || "layout"; } catch (_) {}
+  show(start);
+
+  try {
+    cfg = migrateConfig(await (await fetch("/api/config", { cache: "no-store" })).json());
+    if (!cfg || typeof cfg.layouts !== "object" || !Object.keys(cfg.layouts).length) throw new Error("şablon yok");
+  } catch (e) {
+    cfg = null;
+    renderScreen(false, true);
+    toast("Yapılandırma alınamadı. Sunucu çalışıyor mu?", true);
+    return;
+  }
+  cfg.settings = cfg.settings || {};
+  cur = liveLayoutName();
+  renderLayoutView();
+  renderSettings();
+  show(start);
+  fetchScreen();
+  setInterval(fetchScreen, 10000);
+  setInterval(() => { if ($("v-settings").classList.contains("on")) fetchHealth(); }, 15000);
+  watchConfigEvents();
+}
+init();
+</script>
+</body>
+</html>

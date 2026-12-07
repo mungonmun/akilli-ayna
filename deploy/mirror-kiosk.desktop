@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Akıllı Ayna Kiosk
+Exec=sh -c "$HOME/mirror/start-kiosk.sh"
+X-GNOME-Autostart-enabled=true

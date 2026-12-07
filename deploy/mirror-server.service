@@ -1,0 +1,22 @@
+[Unit]
+Description=Akilli Ayna Sunucusu (dashboard + admin + API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/mirror
+ExecStart=/usr/bin/env node server.js
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=5
+# Sızıntı/kaçak durumunda makineyi (Uptime Kuma, AdGuard, Scrutiny) boğmasın
+MemoryHigh=400M
+MemoryMax=600M
+TasksMax=200
+LimitNOFILE=4096
+# Alt süreçler (xrandr, brightnessctl, ip neigh, curl) yeni yetki kazanamaz (setuid/cap etkisiz)
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

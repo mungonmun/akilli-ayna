@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "layouts": {
+    "iPhone Düzeni": {
+      "font": "Poppins",
+      "fontSize": 1,
+      "orientation": "portrait",
+      "bgColor": "#000000",
+      "widgets": {
+        "clock": {
+          "x": 295,
+          "y": 40,
+          "w": 490,
+          "h": 235,
+          "enabled": true,
+          "onlyTime": true,
+          "clockType": "digital",
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#38bdf8",
+          "align": "center",
+          "valign": "center",
+          "sizeMult": 2.2,
+          "format12h": false,
+          "showSeconds": true,
+          "dateStyle": "full"
+        },
+        "weather": {
+          "x": 40,
+          "y": 40,
+          "w": 235,
+          "h": 235,
+          "enabled": true,
+          "cityName": "Ümraniye",
+          "lat": 41.03,
+          "lon": 29.1,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#38bdf8",
+          "sizeMult": 1.5,
+          "showHourly": false,
+          "showForecast": true
+        },
+        "calendar": {
+          "x": 805,
+          "y": 40,
+          "w": 235,
+          "h": 235,
+          "enabled": true,
+          "calViewMode": "badge",
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#c084fc",
+          "align": "right",
+          "valign": "center",
+          "weekStart": "Pt",
+          "sizeMult": 2
+        },
+        "pharmacy": {
+          "x": 805,
+          "y": 295,
+          "w": 235,
+          "h": 235,
+          "enabled": true,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#ef4444",
+          "sizeMult": 1.1
+        },
+        "calendar_2": {
+          "x": 40,
+          "y": 295,
+          "w": 235,
+          "h": 235,
+          "enabled": true,
+          "calViewMode": "month",
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#c084fc",
+          "align": "right",
+          "valign": "center",
+          "weekStart": "Pt",
+          "sizeMult": 1.25
+        },
+        "adguard": {
+          "x": 805,
+          "y": 550,
+          "w": 235,
+          "h": 235,
+          "enabled": false,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#10b981",
+          "sizeMult": 1.3
+        },
+        "crypto": {
+          "x": 805,
+          "y": 550,
+          "w": 235,
+          "h": 235,
+          "enabled": true,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#f59e0b",
+          "coinId": "bitcoin",
+          "sizeMult": 1.65,
+          "coins": [
+            "bitcoin",
+            "ethereum",
+            "solana"
+          ],
+          "rotateSec": 15
+        },
+        "finance": {
+          "x": 40,
+          "y": 550,
+          "w": 235,
+          "h": 235,
+          "enabled": true,
+          "selectedItems": [
+            "usd",
+            "eur",
+            "gold_gram"
+          ],
+          "style": "col",
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#22c55e",
+          "sizeMult": 1.6
+        },
+        "route": {
+          "x": 805,
+          "y": 805,
+          "w": 235,
+          "h": 235,
+          "enabled": false,
+          "mode": "area",
+          "noRoute": true,
+          "title": "Ümraniye",
+          "lat": 41.034,
+          "lon": 29.08,
+          "zoom": 11,
+          "cardEnabled": true,
+          "bgOpacity": 8,
+          "bgColor": "#000000",
+          "borderRadius": 28,
+          "borderColor": "#0ea5e9"
+        },
+        "news": {
+          "x": 40,
+          "y": 1570,
+          "w": 1000,
+          "h": 235,
+          "enabled": true,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 28,
+          "borderColor": "#f59e0b",
+          "sizeMult": 1.25,
+          "align": "center",
+          "valign": "center"
+        },
+        "ticker": {
+          "x": 40,
+          "y": 1815,
+          "w": 1000,
+          "h": 85,
+          "enabled": false,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 20,
+          "borderColor": "#38bdf8",
+          "sizeMult": 1,
+          "symbols": [
+            {
+              "proName": "BIST:XU100",
+              "title": "BIST 100"
+            },
+            {
+              "proName": "BIST:THYAO",
+              "title": "THYAO"
+            },
+            {
+              "proName": "BIST:ASELS",
+              "title": "ASELSAN"
+            },
+            {
+              "proName": "BIST:TUPRS",
+              "title": "TÜPRAŞ"
+            },
+            {
+              "proName": "FOREXCOM:SPXUSD",
+              "title": "S&P 500"
+            },
+            {
+              "proName": "NASDAQ:NDX",
+              "title": "NASDAQ"
+            },
+            {
+              "proName": "NASDAQ:AAPL",
+              "title": "Apple"
+            },
+            {
+              "proName": "NASDAQ:NVDA",
+              "title": "NVIDIA"
+            },
+            {
+              "proName": "BINANCE:BTCUSDT",
+              "title": "BTC"
+            },
+            {
+              "proName": "BINANCE:ETHUSDT",
+              "title": "ETH"
+            },
+            {
+              "proName": "BINANCE:SOLUSDT",
+              "title": "SOL"
+            }
+          ]
+        },
+        "system": {
+          "x": 40,
+          "y": 1815,
+          "w": 1000,
+          "h": 85,
+          "enabled": true,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 20,
+          "borderColor": "#10b981",
+          "sizeMult": 1
+        },
+        "quote": {
+          "x": 40,
+          "y": 1815,
+          "w": 1000,
+          "h": 85,
+          "enabled": false,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 8,
+          "borderRadius": 20,
+          "borderColor": "#c084fc",
+          "sizeMult": 1
+        },
+        "aqi": {
+          "x": 805,
+          "y": 295,
+          "w": 235,
+          "h": 235,
+          "enabled": false,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 25,
+          "borderRadius": 28,
+          "borderColor": "#84cc16",
+          "sizeMult": 1.1
+        },
+        "menu": {
+          "x": 295,
+          "y": 1060,
+          "w": 490,
+          "h": 235,
+          "enabled": false,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 25,
+          "borderRadius": 28,
+          "borderColor": "#f59e0b",
+          "sizeMult": 1.35
+        },
+        "photos": {
+          "x": 40,
+          "y": 295,
+          "w": 235,
+          "h": 235,
+          "enabled": false,
+          "cardEnabled": true,
+          "bgColor": "#000000",
+          "bgOpacity": 25,
+          "borderRadius": 28,
+          "borderColor": "#a855f7"
+        }
+      },
+      "effects": {
+        "stars": false,
+        "waves": false,
+        "glow": false
+      }
+    }
+  },
+  "weekPlan": {
+    "0": "iPhone Düzeni",
+    "1": "iPhone Düzeni",
+    "2": "iPhone Düzeni",
+    "3": "iPhone Düzeni",
+    "4": "iPhone Düzeni",
+    "5": "iPhone Düzeni",
+    "6": "iPhone Düzeni"
+  },
+  "settings": {
+    "activeLayoutMode": "manual",
+    "manualActiveLayout": "iPhone Düzeni",
+    "quotes": [],
+    "bus": {
+      "lines": [
+        "20K",
+        "14K"
+      ]
+    },
+    "screen": {
+      "scheduleEnabled": false,
+      "turnOnTime": "08:00",
+      "turnOffTime": "02:30"
+    },
+    "language": "tr",
+    "brightness": 100,
+    "nightMode": {
+      "enabled": true,
+      "start": "22:30",
+      "end": "07:00",
+      "brightness": 15
+    },
+    "weatherUnit": "celsius",
+    "timeFormat": "24h",
+    "intervals": {
+      "weather": 1800000,
+      "news": 900000,
+      "finance": 300000
+    },
+    "accentColor": "#7dd3fc",
+    "burnIn": true,
+    "pharmacy": {
+      "il": "İstanbul",
+      "ilce": "Ümraniye",
+      "mahalle": "",
+      "lat": 41.0300,
+      "lon": 29.1000,
+      "count": 1
+    }
+  },
+  "gridVersion": 3
+}

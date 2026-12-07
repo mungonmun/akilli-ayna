@@ -1,0 +1,18 @@
+# API anahtarları ve şifreler — asla commit'leme
+mirror/secrets.json
+.env
+*.env
+
+# Çalışma zamanı önbelleği
+mirror/photos/art_cache/
+
+# Bağımlılıklar
+node_modules/
+
+# macOS
+.DS_Store
+
+# Yerel Claude ayarları
+.claude/settings.local.json
+deploy/hosts.local
+deploy/user.local
